@@ -14,6 +14,7 @@ float sm(float a,float c,float k){float h=max(k-abs(a-c),0.)/k;return min(a,c)-h
 mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 float arch(vec2 p,float w,float h){return max(length(vec2(p.x,min(p.y+h-w,0.)))-w,p.y);}
 vec2 bod(vec2 q){vec2 p=(q-bp.xy)/bp.z;float d=1e5,c=1e5,id=0.,z=0.,y=0.;for(int i=0;i<24;i++){if(i>=bn)break;vec4 A=ca[i],B=cb[i];if(A.w!=id){d=sm(d,c,5.);z+=y*y*y*y;c=1e5;y=0.;id=A.w;}vec2 v=B.xy-A.xy,w=p-A.xy;float h=clamp(dot(w,v)/max(dot(v,v),1e-4),0.,1.),r=mix(A.z,B.z,h),l=length(w-h*v);c=min(c,l-r);y=max(y,sqrt(max(r*r-l*l,0.)));}z+=y*y*y*y;return vec2(sm(d,c,5.),sqrt(sqrt(z)))*bp.z;}
+float ball(vec2 q,float r){return sqrt(max(r*r-dot(q,q),0.));}
 float gota(vec2 q,float r){float z=max(1.-dot(q,q)/(r*r),0.);return r*r*z*z;}
 float liq(float z){return 46.*tanh(sqrt(z)*.82/46.);}
 bool falta(int i){return i==5||i==11||i==12;}
@@ -52,7 +53,7 @@ function tamano(w, h) {
 function iniciar() {
   gl.getExtension('EXT_color_buffer_float'); gl.getExtension('EXT_color_buffer_half_float'); gl.getExtension('OES_texture_float_linear');
   const v = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  luz = programa(LUZ); fbo = gl.createFramebuffer(); htex = new Map();
+  luz = programa(window.LUZ_PROPIA || LUZ); fbo = gl.createFramebuffer(); htex = new Map();
   blanco = textura(null);
 }
 function textura(src) { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); for (const [k, m] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, m); return x; }
@@ -62,7 +63,7 @@ function molde(fn) { const c = document.createElement('canvas'); c.width = 600; 
 function pintar(v, t) {
   const { q, c, cv } = v, w = Math.min(780, Math.round((cv.clientWidth || 300) * Math.min(devicePixelRatio || 1, 2))), h = Math.round(w * 650 / 300);
   if (cv.width !== w) { cv.width = w; cv.height = h; }
-  if (!v.p) { v.p = programa(COM + 'out vec4 o;void main(){vec2 p=vec2(gl_FragCoord.x/R.x*300.,650.-gl_FragCoord.y/R.y*650.);float H=0.,K=0.,E=0.,G=0.;' + q.gl + '\no=vec4(H,K,E,G);}'); v.m = q.molde ? molde(q.molde) : blanco; }
+  if (!v.p) { v.p = programa(COM + 'out vec4 o;' + (q.pre || '') + 'void main(){vec2 p=vec2(gl_FragCoord.x/R.x*300.,650.-gl_FragCoord.y/R.y*650.);float H=0.,K=0.,E=0.,G=0.;' + q.gl + '\no=vec4(H,K,E,G);}'); v.m = q.molde ? molde(q.molde) : blanco; }
   tamano(w, h); const x = alturas(w, h);
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0); gl.viewport(0, 0, w, h);
   const { p, u } = v.p; gl.useProgram(p); gl.uniform2f(u('R'), w, h); gl.uniform1f(u('t'), t); gl.uniform1f(u('b'), br(t + (q.f || 0)));
@@ -70,7 +71,7 @@ function pintar(v, t) {
   if (q.pose) { const [P, X, Y, k, n] = q.pose(t), B = body(P, br(t)), a = new Float32Array(96), d = new Float32Array(96); B.caps.forEach((e, i) => { a.set([e[0], e[1], e[2], e[6]], i * 4); d.set([e[3], e[4], e[5], 0], i * 4); }); gl.uniform4fv(u('ca'), a); gl.uniform4fv(u('cb'), d); gl.uniform1i(u('bn'), B.caps.length); gl.uniform3f(u('bp'), X, Y, k);
     if (n && v.nom !== n) { v.nom = n; const e = cv.nextElementSibling.querySelectorAll('[data-f]'); e.forEach(x => { x.textContent = FICHA[n][x.dataset.f]; }); } }
   gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); const z = luz; gl.useProgram(z.p); gl.uniform2f(z.u('R'), w, h); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(z.u('hm'), 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); const z = luz; gl.useProgram(z.p); gl.uniform2f(z.u('R'), w, h); gl.uniform1f(z.u('t'), t); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(z.u('hm'), 0);
   for (const k of ['base', 'acc', 'alt', 'hi', 'lo']) gl.uniform3fv(z.u(k), rgb(c.col[k])); gl.uniform2fv(z.u('fu'), c.fu || [1, 1]);
   gl.drawArrays(gl.TRIANGLES, 0, 3); v.x2.drawImage(GLC, 0, FH - h, w, h, 0, 0, w, h);
 }

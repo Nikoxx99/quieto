@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quieto, conceptos en relieve</title>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>%TITULO%</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300..700&family=Bricolage+Grotesque:wght@400..800&family=Familjen+Grotesk:wght@400..700&family=Lexend:wght@300..700&family=Marcellus&family=Nunito:wght@300..800&family=Outfit:wght@300..600&family=Red+Hat+Display:wght@300..700&family=Urbanist:wght@300..600&family=Young+Serif&display=block">
+<link rel="stylesheet" href="%FUENTES%">
 <style>
 body{margin:0;color:var(--foreground,CanvasText);font-family:var(--font-sans,system-ui,sans-serif);line-height:1.45}
 :root:not([style]){color-scheme:light dark}
@@ -36,7 +36,7 @@ const obs = new IntersectionObserver(es => es.forEach(e => { e.target._v.on = e.
 let sonando;
 CONCEPTOS.forEach((c, i) => {
   const s = document.createElement('section'); s.id = c.id;
-  s.innerHTML = `<header><div><h2><span>${i + 11}</span>${c.n}</h2><p>${c.d}</p></div><div class="tn">${['Despertar', 'Cambio', 'Cierre'].map(x => `<button type="button" aria-label="Escuchar el tono de ${x.toLowerCase()} de ${c.n}"><svg viewBox="0 0 9 10"><path d="M0 0L9 5L0 10Z"/></svg>${x}</button>`).join('')}</div></header><div class="g">${c.s.map(q => `<figure><button type="button" aria-label="${c.n}: ${q.c}"><canvas></canvas><svg viewBox="0 0 300 650" font-family="'${c.font}',sans-serif" aria-hidden="true">${q.svg(c.ink)}</svg></button><figcaption>${q.c}</figcaption></figure>`).join('')}</div>`;
+  s.innerHTML = `<header><div><h2><span>${i + (window.DESDE || 11)}</span>${c.n}</h2><p>${c.d}</p></div><div class="tn">${['Despertar', 'Cambio', 'Cierre'].map(x => `<button type="button" aria-label="Escuchar el tono de ${x.toLowerCase()} de ${c.n}"><svg viewBox="0 0 9 10"><path d="M0 0L9 5L0 10Z"/></svg>${x}</button>`).join('')}</div></header><div class="g">${c.s.map(q => `<figure><button type="button" aria-label="${c.n}: ${q.c}"><canvas></canvas><svg viewBox="0 0 300 650" font-family="'${c.font}',sans-serif" aria-hidden="true">${q.svg(c.ink)}</svg></button><figcaption>${q.c}</figcaption></figure>`).join('')}</div>`;
   M.append(s);
   s.querySelectorAll('.tn button').forEach((b, k) => b.onclick = () => { audio(); stopAll(); const again = sonando === b; sonando?.classList.remove('on'); sonando = null; if (again) return; TONOS[c.id][k](); b.classList.add('on'); sonando = b; clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove('on'); if (sonando === b) sonando = null; }, k === 1 ? 2200 : 7000); });
   const g = s.querySelector('.g');
