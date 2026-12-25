@@ -175,6 +175,7 @@ const seq = (ins, notes, ...r) => () => notes.forEach(([f, t]) => I[ins](f, t, .
   petalo: (f, t, v = .26, d = 3) => { osc(f, 'sine', t, d + .5, env(t, .03, d, v)); osc(f * 4, 'sine', t, 1.2, env(t, .01, .7, v * .14)); osc(f / 2, 'sine', t, d + 1, env(t, .5, d, v * .5)); },
   luna: (f, t, v = .22, d = 3.6, de = .89) => { const o = osc(f * de, 'sine', t, d + 1.4, env(t, .7, d, v)); o.frequency.exponentialRampToValueAtTime(f, AC.currentTime + t + .9); const l = AC.createOscillator(), k = AC.createGain(); l.frequency.value = 4.2; k.gain.value = f * .006; l.connect(k); k.connect(o.frequency); l.start(AC.currentTime + t + .9); l.stop(AC.currentTime + t + d + 1.4); osc(f / 2, 'sine', t, d + 1, env(t, 1, d, v * .5)); },
 });
+
 const TONOS = {
   nube: [seq('velo', [[262, 0], [392, 1.5], [494, 3], [587, 4.4]], .2, 3.6), seq('velo', [[494, 0], [587, .2]], .2, 1.6), seq('velo', [[587, 0], [392, 1.3], [262, 2.6]], .2, 3.4)],
   seda: [seq('arpa', [[262, 0], [330, .28], [392, .56], [494, .84], [587, 1.12], [784, 1.5], [659, 2.4], [988, 3.1]]), seq('arpa', [[494, 0], [587, .1], [784, .2]]), seq('arpa', [[784, 0], [587, .35], [494, .7], [392, 1.05], [262, 1.6]])],
@@ -182,10 +183,9 @@ const TONOS = {
   flor: [seq('petalo', [[330, 0], [392, .8], [494, 1.6], [587, 2.4], [740, 3.4]]), seq('petalo', [[494, 0], [740, .24]], .26, 1.6), seq('petalo', [[740, 0], [494, .8], [392, 1.6], [330, 2.5]])],
   luna: [seq('luna', [[294, 0], [440, 2], [587, 4]]), seq('luna', [[587, 0]], .22, 1.4), seq('luna', [[440, 0], [294, 1.9]], .22, 3.4, 1.1)],
 };
-</script><script>window.DESDE = 21;
-// Luz para blancos: sombra fría, rebote cálido, nácar y bruma.
+</script><script>// Luz para blancos: sombra fría, rebote cálido, nácar y bruma.
 window.LUZ_PROPIA = `#version 300 es
-precision highp float; uniform vec2 R; uniform float t; uniform sampler2D hm; uniform vec3 base,acc,alt,hi,lo; uniform vec2 fu; out vec4 o;
+precision highp float; uniform vec2 R; uniform float t,pen; uniform sampler2D hm; uniform vec3 base,acc,alt,hi,lo; uniform vec2 fu; out vec4 o;
 vec2 p; vec4 S(vec2 q){return texture(hm,vec2(q.x/300.,1.-q.y/650.));}
 const vec2 L=vec2(-.6,-.8);
 float g(float r){return (S(p-L*r).x-S(p+L*r).x)/(2.*r);}
@@ -206,7 +206,8 @@ c=mix(c,som,sh*.44*fu.y);c=mix(c,som*.97,ao*.42*fu.y);
 float G=s.w;if(G>0.){vec2 dn=vec2(S(p+vec2(1.5,0)).x-S(p-vec2(1.5,0)).x,S(p+vec2(0,1.5)).x-S(p-vec2(0,1.5)).x)/3.;vec3 n=normalize(vec3(-dn,1.15));float fr=1.-n.z;
 vec3 ir=.5+.5*cos(6.283*(fr*.72+n.x*.16-n.y*.22+aire*.3+vec3(.02,.30,.58)));c=mix(c,c*(.885+.135*ir)+.022*ir,min(G,1.)*smoothstep(.0,.35,fr+.08));
 float a=max(dot(n,normalize(vec3(-.5,-.68,1.15))),0.);c+=G*(pow(a,90.)*.55+pow(a,14.)*.07+pow(max(dot(n,normalize(vec3(.75,.6,.75))),0.),16.)*.10*vec3(1.,.93,.9));}
-c=mix(c,mix(vec3(1),hi,.10),clamp(s.z,0.,1.));
+float luz=clamp(k*1.9,0.,1.);c=mix(c,mix(c*vec3(.255,.275,.365),c*vec3(.98,.97,.97),luz),pen);
+c=mix(c,mix(mix(vec3(1),hi,.10),vec3(.66,.70,.86),pen),clamp(s.z,0.,1.)*mix(1.,.62,pen));
 c+=(hs(gl_FragCoord.xy)-.5)/170.;o=vec4(c,1.);}`;
 const PUFF = `float pf(vec2 q){vec2 i=floor(q),f=fract(q);float w=0.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),o=vec2(hs(i+g),hs(i+g+17.3));o=.5+.38*sin(t*.10+6.283*o);vec2 d=g+o-f;w+=exp(-5.*dot(d,d));}return clamp(.94+log(w)/5.,0.,1.);}
 float nub(vec2 q){q+=vec2(ns(q/110.),ns(q/110.+5.))*26.;return pf(q/58.)*.74+pf(q/27.+3.)*.26;}`;
@@ -220,6 +221,8 @@ const hora = (y, z = 86, o = {}) => T(150, y, '5:40', z, { f: G5.t, ...o }) + T(
 const pos = (n, y1 = 96, y2 = 566, z = 33) => T(150, y1, FICHA[n][0], z, { f: G5.t, x: 'data-f="0"' }) + T(150, y2, FICHA[n][1], 23, { f: G5.s, x: 'data-f="1"' });
 const niv = (y, a = 'Volver', b2 = 'Nivel 3 de 9') => T(150, y, a, 40, { f: G5.t }) + T(150, y + 34, b2, 22, { f: G5.s });
 const COL = (o = {}) => ({ base: '#f0f1f6', acc: '#f4d9bd', alt: '#c9cde0', hi: '#f8e6de', lo: '#aab1cf', ...o });
+
+window.DESDE = 21;
 const CONCEPTOS = [
 { id: 'nube', n: 'Nube', font: 'Italiana', col: COL({ acc: '#ffe0b8' }), fu: [1, 1.05],
   d: 'Despiertas por encima de las nubes. Tu cuerpo se forma con ellas y cada respiración las reúne y las suelta.',
@@ -335,7 +338,7 @@ function pintar(v, t) {
   if (q.pose) { const [P, X, Y, k, n] = q.pose(t), B = body(P, br(t)), a = new Float32Array(96), d = new Float32Array(96); B.caps.forEach((e, i) => { a.set([e[0], e[1], e[2], e[6]], i * 4); d.set([e[3], e[4], e[5], 0], i * 4); }); gl.uniform4fv(u('ca'), a); gl.uniform4fv(u('cb'), d); gl.uniform1i(u('bn'), B.caps.length); gl.uniform3f(u('bp'), X, Y, k);
     if (n && v.nom !== n) { v.nom = n; const e = cv.nextElementSibling.querySelectorAll('[data-f]'); e.forEach(x => { x.textContent = FICHA[n][x.dataset.f]; }); } }
   gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); const z = luz; gl.useProgram(z.p); gl.uniform2f(z.u('R'), w, h); gl.uniform1f(z.u('t'), t); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(z.u('hm'), 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); const z = luz; gl.useProgram(z.p); gl.uniform2f(z.u('R'), w, h); gl.uniform1f(z.u('t'), t); gl.uniform1f(z.u('pen'), q.pen || 0); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(z.u('hm'), 0);
   for (const k of ['base', 'acc', 'alt', 'hi', 'lo']) gl.uniform3fv(z.u(k), rgb(c.col[k])); gl.uniform2fv(z.u('fu'), c.fu || [1, 1]);
   gl.drawArrays(gl.TRIANGLES, 0, 3); v.x2.drawImage(GLC, 0, FH - h, w, h, 0, 0, w, h);
 }

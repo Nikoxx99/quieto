@@ -47,10 +47,9 @@ Cada concepto trae tres: despertar, cambio y cierre. Se escuchan en las páginas
 
 ## Base técnica
 
-- Expo y TypeScript, iOS y Android, con compilación propia porque la alarma necesita código nativo.
+- iPhone, con Expo y TypeScript y compilación propia porque la alarma necesita código nativo.
 - Datos y audio en el teléfono.
-- Alarma en iPhone con AlarmKit (iOS 26 o posterior). Hay reportes de fallas con sonidos propios en iOS 26.0: se prueba en un teléfono real antes de construir el resto.
-- Alarma en Android con alarma exacta y pantalla completa.
+- Alarma con AlarmKit (iOS 26 o posterior). La pantalla que suena es la del sistema: se le ponen título, tono y un botón que abre la app en la pantalla de despertar. Hay reportes de fallas con sonidos propios en iOS 26.0: se prueba en un teléfono real antes de construir el resto.
 
 ## Orden de construcción
 
@@ -65,4 +64,5 @@ Cada concepto trae tres: despertar, cambio y cierre. Se escuchan en las páginas
 - Nueve etapas: https://media.sbinstitute.com/_dl/files/290/Nine_stages_to_shamatha_(chart).pdf
 - Efectos adversos, revisión sistemática: https://pubmed.ncbi.nlm.nih.gov/32820538/
 - Experiencias desagradables en meditadores: https://pmc.ncbi.nlm.nih.gov/articles/PMC6508707
+- Pantalla de alarma del sistema: https://developer.apple.com/documentation/alarmkit/alarmpresentation
 - AlarmKit y sonidos propios: https://developer.apple.com/forums/thread/802620

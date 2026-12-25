@@ -71,7 +71,7 @@ function pintar(v, t) {
   if (q.pose) { const [P, X, Y, k, n] = q.pose(t), B = body(P, br(t)), a = new Float32Array(96), d = new Float32Array(96); B.caps.forEach((e, i) => { a.set([e[0], e[1], e[2], e[6]], i * 4); d.set([e[3], e[4], e[5], 0], i * 4); }); gl.uniform4fv(u('ca'), a); gl.uniform4fv(u('cb'), d); gl.uniform1i(u('bn'), B.caps.length); gl.uniform3f(u('bp'), X, Y, k);
     if (n && v.nom !== n) { v.nom = n; const e = cv.nextElementSibling.querySelectorAll('[data-f]'); e.forEach(x => { x.textContent = FICHA[n][x.dataset.f]; }); } }
   gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); const z = luz; gl.useProgram(z.p); gl.uniform2f(z.u('R'), w, h); gl.uniform1f(z.u('t'), t); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(z.u('hm'), 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); const z = luz; gl.useProgram(z.p); gl.uniform2f(z.u('R'), w, h); gl.uniform1f(z.u('t'), t); gl.uniform1f(z.u('pen'), q.pen || 0); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(z.u('hm'), 0);
   for (const k of ['base', 'acc', 'alt', 'hi', 'lo']) gl.uniform3fv(z.u(k), rgb(c.col[k])); gl.uniform2fv(z.u('fu'), c.fu || [1, 1]);
   gl.drawArrays(gl.TRIANGLES, 0, 3); v.x2.drawImage(GLC, 0, FH - h, w, h, 0, 0, w, h);
 }
