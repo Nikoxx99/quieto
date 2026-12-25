@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quieto, diez conceptos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Bodoni+Moda:opsz,wght@6..96,400..700&family=Chivo+Mono:wght@400..600&family=EB+Garamond:ital,wght@0,400..600;1,400..600&family=Geist:wght@200..500&family=Hanken+Grotesk:wght@300..600&family=Jost:wght@300..500&family=Manrope:wght@200..700&family=Saira+Condensed:wght@300;400;500;600&family=Zen+Old+Mincho:wght@400;500&display=block">
+<style>
+body{margin:0;color:var(--foreground,CanvasText);font-family:var(--font-sans,system-ui,sans-serif);line-height:1.45}
+:root:not([style]){color-scheme:light dark}
+main{max-width:1320px;margin:auto}
+section{padding:0 0 56px}
+section:last-child{padding-bottom:8px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h2{font-size:24px;line-height:1.2;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
+h2 span{opacity:.62;font-weight:400;margin-right:10px;font-variant-numeric:tabular-nums}
+header p{margin:0;font-size:15px;max-width:54ch;opacity:.82;text-wrap:pretty}
+.tn{display:flex;gap:6px}
+.tn button{font:500 13px/1 var(--font-sans,system-ui,sans-serif);color:inherit;background:none;border:1px solid var(--border,color-mix(in srgb,currentColor 25%,transparent));border-radius:99px;height:36px;padding:0 13px 0 11px;display:flex;gap:7px;align-items:center;cursor:pointer}
+.tn button:hover,.tn button.on{background:color-mix(in srgb,currentColor 10%,transparent)}
+.tn svg{width:9px;height:10px;fill:currentColor}
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+figure{margin:0}
+figure button{all:unset;display:block;width:100%;cursor:zoom-in;border-radius:13.5%/6.2%;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,currentColor 18%,transparent)}
+figure button:focus-visible,.tn button:focus-visible{outline:2px solid var(--ring,Highlight);outline-offset:3px}
+figure svg{display:block;width:100%;height:auto;user-select:none}
+#partitura svg text{font-optical-sizing:none;font-variation-settings:'opsz' 20}
+figcaption{font-size:13px;line-height:1.35;margin-top:9px;opacity:.82;text-wrap:balance}
+.g.z{display:block}.g.z figure{display:none}.g.z figure.on{display:block;max-width:390px;margin:auto}.g.z figure button{cursor:zoom-out}.g.z figcaption{text-align:center;font-size:15px}
+@media(max-width:560px){.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.tn button{height:40px}}
+</style></head><body><main id="m"></main>
+<script>/*CUERPO*/</script><script>/*TONOS*/</script><script>/*CONCEPTOS*/</script>
+<script>
+const M = document.getElementById('m'), vivos = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const obs = new IntersectionObserver(es => es.forEach(e => { e.target._v.on = e.isIntersecting; }), { rootMargin: '80px' });
+let sonando;
+CONCEPTOS.forEach((c, i) => {
+  const s = document.createElement('section'); s.id = c.id;
+  s.innerHTML = `<header><div><h2><span>${i + 1}</span>${c.n}</h2><p>${c.d}</p></div><div class="tn">${['Despertar', 'Cambio', 'Cierre'].map(x => `<button type="button" aria-label="Escuchar el tono de ${x.toLowerCase()} de ${c.n}"><svg viewBox="0 0 9 10"><path d="M0 0L9 5L0 10Z"/></svg>${x}</button>`).join('')}</div></header><div class="g">${c.s.map(q => `<figure><button type="button" aria-label="${c.n}: ${q.c}"><svg viewBox="0 0 300 650" font-family="'${c.font}',sans-serif" aria-hidden="true">${q.bg()}<g></g></svg></button><figcaption>${q.c}</figcaption></figure>`).join('')}</div>`;
+  M.append(s);
+  s.querySelectorAll('.tn button').forEach((b, k) => b.onclick = () => { audio(); stopAll(); const again = sonando === b; sonando?.classList.remove('on'); sonando = null; if (again) return; TONOS[c.id][k](); b.classList.add('on'); sonando = b; clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove('on'); if (sonando === b) sonando = null; }, k === 1 ? 2200 : 7000); });
+  const g = s.querySelector('.g');
+  s.querySelectorAll('figure').forEach((f, k) => {
+    const v = { on: false, el: f.querySelector('svg').lastElementChild, fn: c.s[k].live }; vivos.push(v); f._v = v; v.el.innerHTML = v.fn(1.4); obs.observe(f);
+    f.firstChild.onclick = () => { const z = g.classList.toggle('z'); f.classList.toggle('on', z); if (!z) g.querySelectorAll('.on').forEach(x => x.classList.remove('on')); f.scrollIntoView({ block: 'nearest' }); };
+  });
+});
+let last = 0, t0; const EST = new Set();
+function tick(n) { t0 ??= n; if (n - last > 38) { last = n; const t = 1.4 + (n - t0) / 1000; for (const v of vivos) if (v.on && !v.fijo) { const h = v.fn(t); if (h === '') v.fijo = 1; v.el.innerHTML = h; } } requestAnimationFrame(tick); }
+if (!still) requestAnimationFrame(tick);
+</script></body></html>
