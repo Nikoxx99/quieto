@@ -1,7 +1,7 @@
 // Posturas como ángulos de articulaciones. 0 = derecha, 90 = abajo. El suelo queda en y = 0.
 const RAD = Math.PI / 180;
 const POSES = {
-  montana:  { v: 1, tor: [-90, -90], hd: -90, aL: [100, 96], aR: [80, 84], lL: [93, 91, 165], lR: [87, 89, 15] },
+  montana:  { v: 1, tor: [-90, -90], hd: -90, aL: [100, 98], aR: [80, 82], lL: [93, 91, 165], lR: [87, 89, 15] },
   saludo:   { v: 1, tor: [-90, -90], hd: -90, aL: [-98, -84], aR: [-82, -96], lL: [93, 91, 165], lR: [87, 89, 15] },
   arbol:    { v: 1, tor: [-90, -90], hd: -90, aL: [-115, -42], aR: [-65, -138], lL: [91, 90, 165], lR: [38, 141, 118] },
   guerrero: { v: 1, tor: [-90, -90], hd: -90, aL: [180, 180], aR: [0, 0], lL: [146, 146, 176], lR: [7, 90, 4] },

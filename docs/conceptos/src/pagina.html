@@ -7,6 +7,8 @@ body{margin:0;color:var(--foreground,CanvasText);font-family:var(--font-sans,sys
 :root:not([style]){color-scheme:light dark}
 main{max-width:1320px;margin:auto}
 section{padding:0 0 56px}
+.sola main{padding:24px 20px}
+
 section:last-child{padding-bottom:8px}
 header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
 h2{font-size:24px;line-height:1.2;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
@@ -26,8 +28,9 @@ figcaption{font-size:13px;line-height:1.35;margin-top:9px;opacity:.82;text-wrap:
 .g.z{display:block}.g.z figure{display:none}.g.z figure.on{display:block;max-width:390px;margin:auto}.g.z figure button{cursor:zoom-out}.g.z figcaption{text-align:center;font-size:15px}
 @media(max-width:560px){.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.tn button{height:40px}}
 </style></head><body><main id="m"></main>
-<script>/*CUERPO*/</script><script>/*TONOS*/</script><script>/*CONCEPTOS*/</script>
+<script>/*CUERPO*/</script><script>/*COMUN*/</script><script>/*BASE*/</script><script>/*TONOS*/</script><script>/*CONCEPTOS*/</script>
 <script>
+if (window.top === window) document.documentElement.classList.add('sola');
 const M = document.getElementById('m'), vivos = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const obs = new IntersectionObserver(es => es.forEach(e => { e.target._v.on = e.isIntersecting; }), { rootMargin: '80px' });
 let sonando;

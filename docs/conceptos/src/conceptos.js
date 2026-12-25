@@ -1,16 +1,9 @@
-const TAU = Math.PI * 2, W = 300, HH = 650;
-const br = t => { const c = (t % 10) / 10; return c < .4 ? .5 - .5 * Math.cos(Math.PI * c / .4) : .5 + .5 * Math.cos(Math.PI * (c - .4) / .6); };
-const ease = x => x * x * (3 - 2 * x);
-const T = (x, y, s, z, o = {}) => `<text x="${x}" y="${y}" font-size="${z}" fill="${o.f || '#fff'}" ${o.o ? `opacity="${o.o}"` : ''} font-weight="${o.w || 400}" text-anchor="${o.a || 'middle'}" ${o.ls ? `letter-spacing="${o.ls}"` : ''} ${o.x || ''}>${s}</text>`;
 const R = (x, y, w, h, f, r = 0, x2 = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${x2}/>`;
 const C = (x, y, r, f, x2 = '') => `<circle cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}" r="${Math.max(0, r).toFixed(2)}" fill="${f}" ${x2}/>`;
 const P = (d, x = '') => `<path d="${d}" ${x}/>`;
 const G = (x, y, k, s, e = '') => `<g transform="translate(${x} ${y}) scale(${k})" ${e}>${s}</g>`;
 const LG = (id, stops, v = '0 0 0 1') => { const [a, b, c, d] = v.split(' '); return `<linearGradient id="${id}" x1="${a}" y1="${b}" x2="${c}" y2="${d}">${stops.map(([o, k, q]) => `<stop offset="${o}" stop-color="${k}" ${q != null ? `stop-opacity="${q}"` : ''}/>`).join('')}</linearGradient>`; };
 const RG = (id, stops, e = '') => `<radialGradient id="${id}" ${e}>${stops.map(([o, k, q]) => `<stop offset="${o}" stop-color="${k}" ${q != null ? `stop-opacity="${q}"` : ''}/>`).join('')}</radialGradient>`;
-const cycle = (names, t, hold = 5, move = 2.2) => { const n = names.length, u = t / (hold + move), i = Math.floor(u) % n, f = (u - Math.floor(u)) * (hold + move); return { i, p: f < hold ? POSES[names[i]] : mixPose(POSES[names[i]], POSES[names[(i + 1) % n]], ease((f - hold) / move)) }; };
-const NIVELES = ['Llegar', 'Quedarse', 'Volver', 'Sostener', 'Domar', 'Calmar', 'Aquietar', 'Unificar', 'Ecuanimidad'];
-const FALTAS = [5, 11, 12];
 
 /* Trazos de pincel */
 function brush(pts, w, seed = 1, bristles = 22, alpha = .55, from = 0, to = 1) {
@@ -51,7 +44,7 @@ const CONCEPTOS = [
 { id: 'punto', n: 'Punto', font: 'Geist', d: 'Negro y un solo punto de luz. El punto despierta, respira, señala qué parte del cuerpo mover y marca el tiempo.',
   s: [
   { c: 'Tocas el punto y empieza', bg: () => R(0, 0, W, HH, '#000') + T(150, 268, '5:40', 92, { w: 200, ls: -4 }) + T(150, 306, '28 minutos', 19, { f: '#8b8b8b' }), live: t => { const b = br(t); return C(150, 510, 34 + b * 18, '#fff', 'opacity=".09"') + C(150, 510, 15 + b * 5, '#fff'); } },
-  { c: 'El punto muestra qué ajustar', bg: () => R(0, 0, W, HH, '#000') + T(150, 92, 'Perro boca abajo', 25, { w: 400 }) + T(150, 545, 'Sube la cadera', 21, { f: '#9a9a9a' }), live: t => { const B = body(cycle(['perro', 'cobra', 'perro', 'nino'], t, 6, 2.4).p), h = B.J.hip, b = br(t); return G(150, 440, 1.9, `<g fill="#fff" opacity=".8">${granos(B)}</g>` + C(h[0], h[1], 9 + b * 5, '#fff', 'opacity=".16"') + C(h[0], h[1], 5 + b, '#fff')) + [0, 1, 2, 3, 4].map(i => C(118 + i * 16, 590, 3.4, i < 2 ? '#fff' : '#444')).join(''); } },
+  { c: 'El punto muestra qué ajustar', bg: () => R(0, 0, W, HH, '#000'), live: t => { const c = cycle(['perro', 'cobra', 'perro', 'nino'], t, 6, 2.4), B = body(c.p), h = B.J.hip, b = br(t); return T(150, 92, FICHA[c.n][0], 25) + T(150, 545, FICHA[c.n][1], 21, { f: '#9a9a9a' }) + G(150, 440, 1.9, `<g fill="#fff" opacity=".8">${granos(B)}</g>` + C(h[0], h[1], 9 + b * 5, '#fff', 'opacity=".16"') + C(h[0], h[1], 5 + b, '#fff')) + [0, 1, 2, 3, 4].map(i => C(118 + i * 16, 590, 3.4, i < 2 ? '#fff' : '#444')).join(''); } },
   { c: 'Respiras con la luz', bg: () => R(0, 0, W, HH, '#000'), live: t => { const b = br(t + 2.7); return C(150, 325, 18 + b * 128, '#fff', 'opacity=".12"') + C(150, 325, 12 + b * 104, '#fff'); } },
   { c: 'Cada punto es un día', bg: () => { let o = R(0, 0, W, HH, '#000'); for (let i = 0; i < 180; i++) { const x = 42 + (i % 12) * 19.6, y = 82 + Math.floor(i / 12) * 26; o += i < 23 && !FALTAS.includes(i) ? C(x, y, 3.6, '#fff') : i === 23 ? '' : C(x, y, 2, '#4a4a4a'); } return o + T(42, 548, 'Volver', 40, { a: 'start', w: 300 }) + T(42, 582, 'Nivel 3 de 9', 20, { a: 'start', f: '#8b8b8b' }); }, live: t => C(42 + 11 * 19.6, 82 + 26, 6 + br(t) * 3, '#fff') },
 ] },

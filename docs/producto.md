@@ -43,7 +43,7 @@ El avance combina constancia, distracciones registradas y una pregunta breve al 
 
 ## Tonos
 
-Cada concepto trae tres: despertar, cambio y cierre. Se escuchan en la página de conceptos. El elegido se exporta como archivo de audio para que suene también en la alarma y las notificaciones.
+Cada concepto trae tres: despertar, cambio y cierre. Se escuchan en las páginas de conceptos. El elegido se exporta como archivo de audio para que suene también en la alarma y las notificaciones.
 
 ## Base técnica
 

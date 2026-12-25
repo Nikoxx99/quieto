@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quieto, conceptos en relieve</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300..700&family=Bricolage+Grotesque:wght@400..800&family=Familjen+Grotesk:wght@400..700&family=Lexend:wght@300..700&family=Marcellus&family=Nunito:wght@300..800&family=Outfit:wght@300..600&family=Red+Hat+Display:wght@300..700&family=Urbanist:wght@300..600&family=Young+Serif&display=block">
+<style>
+body{margin:0;color:var(--foreground,CanvasText);font-family:var(--font-sans,system-ui,sans-serif);line-height:1.45}
+:root:not([style]){color-scheme:light dark}
+main{max-width:1320px;margin:auto}
+section{padding:0 0 56px}
+.sola main{padding:24px 20px}
+
+section:last-child{padding-bottom:8px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h2{font-size:24px;line-height:1.2;margin:0 0 4px;font-weight:600;letter-spacing:-.01em}
+h2 span{opacity:.62;font-weight:400;margin-right:10px;font-variant-numeric:tabular-nums}
+header p{margin:0;font-size:15px;max-width:54ch;opacity:.82;text-wrap:pretty}
+.tn{display:flex;gap:6px}
+.tn button{font:500 13px/1 var(--font-sans,system-ui,sans-serif);color:inherit;background:none;border:1px solid var(--border,color-mix(in srgb,currentColor 25%,transparent));border-radius:99px;height:36px;padding:0 13px 0 11px;display:flex;gap:7px;align-items:center;cursor:pointer}
+.tn button:hover,.tn button.on{background:color-mix(in srgb,currentColor 10%,transparent)}
+.tn svg{width:9px;height:10px;fill:currentColor}
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+figure{margin:0}
+figure button{all:unset;display:block;width:100%;cursor:zoom-in;border-radius:13.5%/6.2%;overflow:hidden;box-shadow:0 0 0 1px color-mix(in srgb,currentColor 18%,transparent)}
+figure button:focus-visible,.tn button:focus-visible{outline:2px solid var(--ring,Highlight);outline-offset:3px}
+figure button{position:relative;aspect-ratio:300/650}
+figure canvas,figure svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}
+figcaption{font-size:13px;line-height:1.35;margin-top:9px;opacity:.82;text-wrap:balance}
+.g.z{display:block}.g.z figure{display:none}.g.z figure.on{display:block;max-width:390px;margin:auto}.g.z figure button{cursor:zoom-out}.g.z figcaption{text-align:center;font-size:15px}
+@media(max-width:560px){.g{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.tn button{height:40px}}
+</style></head><body><main id="m"></main>
+<script>// Posturas como ángulos de articulaciones. 0 = derecha, 90 = abajo. El suelo queda en y = 0.
+const RAD = Math.PI / 180;
+const POSES = {
+  montana:  { v: 1, tor: [-90, -90], hd: -90, aL: [100, 98], aR: [80, 82], lL: [93, 91, 165], lR: [87, 89, 15] },
+  saludo:   { v: 1, tor: [-90, -90], hd: -90, aL: [-98, -84], aR: [-82, -96], lL: [93, 91, 165], lR: [87, 89, 15] },
+  arbol:    { v: 1, tor: [-90, -90], hd: -90, aL: [-115, -42], aR: [-65, -138], lL: [91, 90, 165], lR: [38, 141, 118] },
+  guerrero: { v: 1, tor: [-90, -90], hd: -90, aL: [180, 180], aR: [0, 0], lL: [146, 146, 176], lR: [7, 90, 4] },
+  guerreroUno: { v: 0, tor: [-88, -94], hd: -84, aL: [-100, -94], aR: [-90, -84], lL: [149, 150, 42], lR: [12, 90, 2] },
+  triangulo:{ v: 1, tor: [-20, -14], hd: -12, aL: [-90, -90], aR: [90, 90], lL: [121, 121, 172], lR: [59, 59, 6] },
+  perro:    { v: 0, tor: [48, 44], hd: 104, aL: [46, 47, 16], aR: [48, 45, 16], lL: [106, 104, 12], lR: [104, 105, 10] },
+  cobra:    { v: 0, tor: [-14, -52], hd: -72, aL: [150, 50, 2], aR: [148, 52, 2], lL: [179, 180, 176], lR: [178, 180, 176] },
+  nino:     { v: 0, tor: [-14, 20], hd: 34, aL: [22, 6], aR: [24, 4], lL: [22, 180, 178], lR: [21, 180, 178] },
+  barco:    { v: 0, tor: [-122, -116], hd: -106, aL: [2, -4], aR: [4, -6], lL: [-38, -38, -58], lR: [-37, -37, -56] },
+  puente:   { v: 0, tor: [160, 126], hd: 176, aL: [6, 2], aR: [8, 2], lL: [4, 90, 2], lR: [2, 90, 2] },
+  pinza:    { v: 0, tor: [26, 78], hd: 100, aL: [112, 72, 12], aR: [106, 76, 12], lL: [90, 91, 4], lR: [92, 90, 4] },
+  loto:     { v: 1, tor: [-90, -90], hd: -90, aL: [104, 116], aR: [76, 64], lL: [160, 9, 14], lR: [20, 171, 166], sit: 1 },
+};
+const lerpA = (a, b, t) => a + ((((b - a) % 360) + 540) % 360 - 180) * t;
+const mixPose = (A, B, t) => {
+  const m = (a, b) => { const n = Math.max(a.length, b.length), g = (q, i) => i < q.length ? q[i] : q[q.length - 1]; return Array.from({ length: n }, (_, i) => lerpA(g(a, i), g(b, i), t)); };
+  return { v: A.v + (B.v - A.v) * t, tor: m(A.tor, B.tor), hd: lerpA(A.hd, B.hd, t), aL: m(A.aL, B.aL), aR: m(A.aR, B.aR),
+    lL: m(A.lL, B.lL), lR: m(A.lR, B.lR), sit: (A.sit || 0) + ((B.sit || 0) - (A.sit || 0)) * t };
+};
+function body(p, breath = 0) {
+  if (typeof p === 'string') p = POSES[p];
+  const go = (o, a, l) => [o[0] + Math.cos(a * RAD) * l, o[1] + Math.sin(a * RAD) * l];
+  const v = p.v, s = p.sit || 0, thigh = 41 - 4 * s, shin = 39 - 3 * s;
+  const hip = [0, 0], mid = go(hip, p.tor[0], 24), chest = go(mid, p.tor[1], 16), neck = go(mid, p.tor[1], 29);
+  const px = Math.cos((p.tor[1] + 90) * RAD), py = Math.sin((p.tor[1] + 90) * RAD);
+  const hx = Math.cos((p.tor[0] + 90) * RAD), hy = Math.sin((p.tor[0] + 90) * RAD);
+  const sh = go(mid, p.tor[1], 24), S = 13.5 * v, H = 6.5 * v;
+  const shL = [sh[0] - px * S, sh[1] - py * S], shR = [sh[0] + px * S, sh[1] + py * S];
+  const hpL = [-hx * H, -hy * H], hpR = [hx * H, hy * H];
+  const headA = go(neck, p.hd, 11), headB = go(neck, p.hd, 17);
+  const arm = (o, a) => { const e = go(o, a[0], 27), w = go(e, a[1], 24); return [o, e, w, go(w, a.length > 2 ? a[2] : a[1], 8)]; };
+  const leg = (o, a) => { const k = go(o, a[0], thigh), n = go(k, a[1], shin); return [o, k, n, go(n, a[2], 13)]; };
+  const AL = arm(shL, p.aL), AR = arm(shR, p.aR), LL = leg(hpL, p.lL), LR = leg(hpR, p.lR);
+  const mixp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const b = breath * 1.1, caps = []; let limb = 0;
+  const cap = (a, c, r, q) => caps.push([a[0], a[1], r, c[0], c[1], q, limb]);
+  cap(hip, mid, 9.4 + v * .6, 7.6 + v * .8); cap(mid, chest, 7.6 + v * .8, 9.4 + b); cap(chest, sh, 9.4 + b, 7.4);
+  cap(sh, neck, 6, 4.2); cap(neck, headA, 3.8, 4.4); cap(headA, headB, 7.4, 8.2);
+  if (v > .05) { cap(shL, shR, 5.4, 5.4); cap(hpL, hpR, 8.4, 8.4); }
+  for (const A of [AL, AR]) { limb++; cap(A[0], A[1], 5, 3.7); cap(A[1], mixp(A[1], A[2], .3), 3.7, 3.9); cap(mixp(A[1], A[2], .3), A[2], 3.9, 2.4); cap(A[2], A[3], 2.7, 1.8); }
+  for (const L of [LL, LR]) { limb++; cap(L[0], L[1], 8.6, 5.4); cap(L[1], mixp(L[1], L[2], .32), 5.2, 5.6); cap(mixp(L[1], L[2], .32), L[2], 5.6, 3.1); cap(L[2], L[3], 3.5, 2.2); }
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const c of caps) for (const [x, y, r] of [[c[0], c[1], c[2]], [c[3], c[4], c[5]]]) { x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r); }
+  const dx = -(x0 + x1) / 2, dy = -y1, mv = q => [q[0] + dx, q[1] + dy];
+  for (const c of caps) { c[0] += dx; c[3] += dx; c[1] += dy; c[4] += dy; }
+  const J = { hip: mv(hip), mid: mv(mid), chest: mv(chest), neck: mv(neck), sh: mv(sh), head: mv(mixp(headA, headB, .5)), AL: AL.map(mv), AR: AR.map(mv), LL: LL.map(mv), LR: LR.map(mv) };
+  return { caps, J, w: x1 - x0, h: y1 - y0 };
+}
+function sdf(caps, x, y, k = 5) {
+  let d = 1e9, cur = 1e9, id = 0;
+  const join = () => { const q = Math.max(k - Math.abs(d - cur), 0) / k; d = Math.min(d, cur) - q * q * k * .25; };
+  for (const c of caps) {
+    if (c[6] !== id) { join(); cur = 1e9; id = c[6]; }
+    const vx = c[3] - c[0], vy = c[4] - c[1], wx = x - c[0], wy = y - c[1];
+    const l = vx * vx + vy * vy, h = l ? Math.max(0, Math.min(1, (wx * vx + wy * vy) / l)) : 0;
+    cur = Math.min(cur, Math.hypot(wx - h * vx, wy - h * vy) - (c[2] + (c[5] - c[2]) * h));
+  }
+  join(); return d;
+}
+// Isolíneas por marching squares, encadenadas en trazados cerrados.
+function field(fn, x0, y0, x1, y1, st) {
+  const nx = Math.ceil((x1 - x0) / st) + 1, ny = Math.ceil((y1 - y0) / st) + 1, g = new Float32Array(nx * ny);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) g[j * nx + i] = fn(x0 + i * st, y0 + j * st);
+  return { g, nx, ny, x0, y0, st };
+}
+function iso(F, lv, prec = 1) {
+  const { g, nx, ny, x0, y0, st } = F, next = new Map(), pts = new Map();
+  const H = (i, j) => { const a = g[j * nx + i], b = g[j * nx + i + 1], k = (j * nx + i) * 2; if (!pts.has(k)) pts.set(k, [x0 + (i + (lv - a) / (b - a)) * st, y0 + j * st]); return k; };
+  const V = (i, j) => { const a = g[j * nx + i], b = g[(j + 1) * nx + i], k = (j * nx + i) * 2 + 1; if (!pts.has(k)) pts.set(k, [x0 + i * st, y0 + (j + (lv - a) / (b - a)) * st]); return k; };
+  const link = (a, b) => { next.set(a, b); };
+  for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+    const o = j * nx + i, c = (g[o] < lv ? 1 : 0) | (g[o + 1] < lv ? 2 : 0) | (g[o + nx + 1] < lv ? 4 : 0) | (g[o + nx] < lv ? 8 : 0);
+    if (!c || c === 15) continue;
+    const T = () => H(i, j), B = () => H(i, j + 1), L = () => V(i, j), R = () => V(i + 1, j);
+    switch (c) {
+      case 1: link(L(), T()); break; case 2: link(T(), R()); break; case 3: link(L(), R()); break; case 4: link(R(), B()); break;
+      case 5: link(L(), T()); link(R(), B()); break; case 6: link(T(), B()); break; case 7: link(L(), B()); break; case 8: link(B(), L()); break;
+      case 9: link(B(), T()); break; case 10: link(T(), R()); link(B(), L()); break; case 11: link(B(), R()); break; case 12: link(R(), L()); break;
+      case 13: link(R(), T()); break; case 14: link(T(), L()); break;
+    }
+  }
+  const has = new Set(next.values()), starts = [...next.keys()].filter(k => !has.has(k));
+  let d = '';
+  const walk = k0 => { let k = k0, s = '', n = 0; while (next.has(k)) { const p = pts.get(k); s += (n++ ? 'L' : 'M') + p[0].toFixed(prec) + ' ' + p[1].toFixed(prec); const q = next.get(k); next.delete(k); k = q; } const p = pts.get(k); return s + (k === k0 ? 'Z' : 'L' + p[0].toFixed(prec) + ' ' + p[1].toFixed(prec)); };
+  for (const k of starts) d += walk(k);
+  for (const k of [...next.keys()]) if (next.has(k)) d += walk(k);
+  return d;
+}
+const bodyField = (B, m = 4, st = 1.6, k = 5) => field((x, y) => sdf(B.caps, x, y, k), -B.w / 2 - m, -B.h - m, B.w / 2 + m, m, st);
+const sil = (B, st = 1.6) => iso(bodyField(B, 4, st), 0);
+// Curva suave por puntos
+const spline = (P, close) => {
+  let d = `M${P[0][0].toFixed(1)} ${P[0][1].toFixed(1)}`; const n = P.length, at = i => close ? P[(i + n) % n] : P[Math.max(0, Math.min(n - 1, i))];
+  for (let i = 0; i < (close ? n : n - 1); i++) { const a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2); d += `C${[b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(x => x.toFixed(1)).join(' ')}`; }
+  return d + (close ? 'Z' : '');
+};
+const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+function noise(x, y) { const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g), h = (a, b) => hash(a * 57 + b * 113); return (h(i, j) * (1 - u) + h(i + 1, j) * u) * (1 - v) + (h(i, j + 1) * (1 - u) + h(i + 1, j + 1) * u) * v; }
+</script><script>const TAU = Math.PI * 2, W = 300, HH = 650;
+const br = t => { const c = (t % 10) / 10; return c < .4 ? .5 - .5 * Math.cos(Math.PI * c / .4) : .5 + .5 * Math.cos(Math.PI * (c - .4) / .6); };
+const ease = x => x * x * (3 - 2 * x);
+const T = (x, y, s, z, o = {}) => `<text x="${x}" y="${y}" font-size="${z}" fill="${o.f || '#fff'}" ${o.o ? `opacity="${o.o}"` : ''} font-weight="${o.w || 400}" text-anchor="${o.a || 'middle'}" ${o.ls ? `letter-spacing="${o.ls}"` : ''} ${o.x || ''}>${s}</text>`;
+const cycle = (names, t, hold = 5, move = 2.2) => { const n = names.length, u = t / (hold + move), i = Math.floor(u) % n, f = (u - Math.floor(u)) * (hold + move); const n1 = names[f < hold + move / 2 ? i : (i + 1) % n]; return { i, n: n1, p: f < hold ? POSES[names[i]] : mixPose(POSES[names[i]], POSES[names[(i + 1) % n]], ease((f - hold) / move)) }; };
+const NIVELES = ['Llegar', 'Quedarse', 'Volver', 'Sostener', 'Domar', 'Calmar', 'Aquietar', 'Unificar', 'Ecuanimidad'];
+const FALTAS = [5, 11, 12];
+const FICHA = { montana: ['Montaña', 'Reparte el peso'], saludo: ['Saludo', 'Estira los costados'], arbol: ['Árbol', 'Mira un punto fijo'], guerrero: ['Guerrero dos', 'Hombros sueltos'], guerreroUno: ['Guerrero uno', 'Hunde el talón de atrás'], triangulo: ['Triángulo', 'Alarga antes de bajar'], perro: ['Perro boca abajo', 'Sube la cadera'], cobra: ['Cobra', 'Abre el pecho'], nino: ['Postura del niño', 'Suelta la frente'], barco: ['Barco', 'Pecho arriba'], puente: ['Puente', 'Empuja con los pies'] };
+</script><script>// Tonos sintetizados en el momento, un timbre por concepto.
+let AC, OUT, WET;
+function audio() {
+  if (AC) { AC.resume(); return; }
+  AC = new (window.AudioContext || window.webkitAudioContext)();
+  OUT = AC.createDynamicsCompressor(); OUT.connect(AC.destination);
+  WET = AC.createConvolver(); const n = AC.sampleRate * 3.2 | 0, b = AC.createBuffer(2, n, AC.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3); }
+  WET.buffer = b; const g = AC.createGain(); g.gain.value = .35; WET.connect(g); g.connect(OUT);
+}
+let voices = [];
+const stopAll = () => { const t = AC.currentTime; voices.forEach(g => { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .06); }); voices = []; };
+function env(t, a, d, v, wet = 1) { const g = AC.createGain(), T = AC.currentTime + t; g.gain.setValueAtTime(0.0001, T); g.gain.linearRampToValueAtTime(v, T + a); g.gain.exponentialRampToValueAtTime(0.0001, T + a + d); const m = AC.createGain(); g.connect(m); m.connect(OUT); if (wet) m.connect(WET); voices.push(m); return g; }
+function osc(f, type, t, len, to, det = 0) { const o = AC.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = det; o.connect(to); o.start(AC.currentTime + t); o.stop(AC.currentTime + t + len); return o; }
+function filt(type, f, q, to) { const x = AC.createBiquadFilter(); x.type = type; x.frequency.value = f; x.Q.value = q; x.connect(to); return x; }
+function noiseSrc(t, len, to) { const n = AC.sampleRate * len | 0, b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; const s = AC.createBufferSource(); s.buffer = b; s.connect(to); s.start(AC.currentTime + t); }
+const I = {
+  puro: (f, t, v = .3, d = 4) => { osc(f, 'sine', t, d + 1, env(t, .35, d, v)); osc(f * 2, 'sine', t, d, env(t, .5, d * .5, v * .08)); },
+  coro: (f, t, v = .1, d = 5) => { const g = env(t, 1.6, d, v), l = filt('lowpass', 900, .5, g); l.frequency.linearRampToValueAtTime(2200, AC.currentTime + t + 2.5); [-9, 0, 8].forEach(x => osc(f, 'sawtooth', t, d + 2, l, x)); },
+  madera: (f, t, v = .5) => { osc(f, 'sine', t, .6, env(t, .002, .28, v)); osc(f * 3.93, 'sine', t, .3, env(t, .001, .07, v * .4)); noiseSrc(t, .02, filt('bandpass', 1800, 2, env(t, .001, .02, v * .5))); },
+  cuenco: (f, t, v = .28, d = 7) => [[1, 1], [1.003, .7], [2.71, .45], [5.2, .2], [8.1, .08]].forEach(([m, a]) => osc(f * m, 'sine', t, d + 1, env(t, .01, d / Math.sqrt(m), v * a))),
+  soplo: (f, t, v = .5, d = 2.4) => { noiseSrc(t, d + .6, filt('bandpass', f, 28, env(t, .35, d, v * 2.4))); osc(f, 'sine', t, d + .6, env(t, .4, d, v * .22)); },
+  pulso: (f, t, v = .12, d = .16) => { osc(f, 'square', t, d + .1, filt('lowpass', f * 4, 3, env(t, .004, d, v, 0))); osc(f / 2, 'triangle', t, d + .1, env(t, .004, d, v, 0)); },
+  vidrio: (f, t, v = .2, d = 3) => { [[1, 1], [3.01, .3], [6.3, .1]].forEach(([m, a]) => osc(f * m, 'sine', t, d + .5, env(t, .003, d / m, v * a))); osc(f, 'sine', t + .33, 2, env(t + .33, .003, 1.4, v * .25)); },
+  cuerno: (f, t, v = .22, d = 3.4) => { const g = env(t, .7, d, v), l = filt('lowpass', 260, 2, g); l.frequency.linearRampToValueAtTime(760, AC.currentTime + t + 1); [-7, 0, 6].forEach(x => osc(f, 'sawtooth', t, d + 1, l, x)); },
+  voz: (f, t, v = .3, d = 2.6, vocal = [730, 1090, 2440]) => { const g = env(t, .5, d, v); vocal.forEach((q, i) => { const b = filt('bandpass', q, 9, g); [-6, 5].forEach(x => { const o = osc(f, 'sawtooth', t, d + .7, b, x); const l = AC.createOscillator(), k = AC.createGain(); l.frequency.value = 5; k.gain.value = 2.2; l.connect(k); k.connect(o.frequency); l.start(); l.stop(AC.currentTime + t + d + 1); }); }); },
+  sonar: (f, t, v = .3, d = 3.6) => { const o = osc(f, 'sine', t, d + .5, env(t, .01, d, v)); o.frequency.setValueAtTime(f * 1.04, AC.currentTime + t); o.frequency.exponentialRampToValueAtTime(f, AC.currentTime + t + .3); osc(f / 8, 'sine', t, d + 1, env(t, .8, d, v)); },
+  cuerda: (f, t, v = .5, d = 2.8) => { for (let n = 1; n < 9; n++) osc(f * n * (1 + n * n * .0002), n > 1 ? 'sine' : 'triangle', t, d + .2, env(t, .004, d / Math.pow(n, .8), v * .6 / Math.pow(n, 1.3))); },
+};
+const seq = (ins, notes, ...r) => () => notes.forEach(([f, t]) => I[ins](f, t, ...r));
+</script><script>Object.assign(I, {
+  fieltro: (f, t, v = .4, d = 2.6) => { const l = filt('lowpass', f * 3.2, .4, env(t, .012, d, v)); osc(f, 'triangle', t, d + .3, l); osc(f * 2, 'sine', t, d, env(t, .01, d * .4, v * .18)); noiseSrc(t, .05, filt('lowpass', 500, 1, env(t, .003, .05, v * .5))); },
+  olla: (f, t, v = .6) => { const o = osc(f * 1.9, 'sine', t, 1.2, env(t, .003, .7, v)); o.frequency.exponentialRampToValueAtTime(f, AC.currentTime + t + .09); noiseSrc(t, .03, filt('bandpass', 700, 2, env(t, .001, .03, v))); },
+  arena: (f, t, v = .5, d = 1.6) => { const b = filt('bandpass', 2600, .9, env(t, .5, d, v * .32)); b.frequency.linearRampToValueAtTime(900, AC.currentTime + t + d + .5); noiseSrc(t, d + .6, b); osc(f, 'sine', t, d + 1.5, env(t, .4, d + .9, v * .42)); },
+  brasa: (f, t, v = .24, d = 3.6) => { [1, 1.5, 2].forEach((m, i) => osc(f * m, 'triangle', t, d + 1, filt('lowpass', 700, .6, env(t, .9, d, v / (i + 1))))); for (let i = 0; i < 9; i++) noiseSrc(t + .2 + Math.random() * d * .7, .012, filt('bandpass', 1500 + Math.random() * 2500, 4, env(t + .2 + i * d * .07, .002, .02, v * 1.4))); },
+  kalimba: (f, t, v = .42, d = 1.9) => { osc(f, 'sine', t, d + .3, env(t, .003, d, v)); osc(f * 5.4, 'sine', t, .4, env(t, .001, .16, v * .3)); },
+  caja: (f, t, v = .26, d = 1.7) => { osc(f, 'sine', t, d + .2, env(t, .002, d, v)); osc(f * 2.76, 'sine', t, .7, env(t, .001, .5, v * .35)); noiseSrc(t, .008, filt('highpass', 3000, 1, env(t, .001, .01, v * .6))); },
+  tecla: (f, t, v = .5) => { noiseSrc(t, .018, filt('bandpass', 2400, 3, env(t, .001, .018, v * 1.5, 0))); osc(150, 'sine', t, .12, env(t, .001, .07, v, 0)); if (f) { osc(f, 'triangle', t + .03, 1, env(t + .03, .005, .7, v * .45)); } },
+  gong: (f, t, v = .26, d = 7) => [[1, 1], [1.48, .6], [2.09, .5], [2.56, .3], [3.4, .18]].forEach(([m, a]) => osc(f * m, 'sine', t, d + 1, env(t, .06 + m * .05, d / m, v * a))),
+  gota: (f, t, v = .4) => { const o = osc(f * .7, 'sine', t, .8, env(t, .004, .34, v)); o.frequency.exponentialRampToValueAtTime(f * 1.5, AC.currentTime + t + .1); osc(f * 1.5, 'sine', t + .09, 1.6, env(t + .09, .02, 1.1, v * .3)); },
+});
+const TONOS = {
+  guijarro: [seq('cuenco', [[262, 0], [330, 1.9], [392, 3.8]], .2, 5), seq('cuenco', [[523, 0]], .2, 2.2), seq('cuenco', [[392, 0], [262, 1.7]], .22, 5)],
+  arcilla: [seq('olla', [[98, 0], [147, .5], [131, 1], [98, 1.75], [147, 2.25], [196, 2.75], [147, 3.5]]), seq('olla', [[147, 0], [196, .24]]), seq('olla', [[196, 0], [147, .6], [98, 1.4]])],
+  arena: [seq('arena', [[220, 0], [277, 2], [330, 4]]), seq('arena', [[330, 0]], .5, .9), seq('arena', [[330, 0], [220, 1.9]], .5, 2.2)],
+  brasa: [seq('brasa', [[110, 0], [147, 2.1], [165, 4.2]]), seq('brasa', [[220, 0]], .24, 1.5), seq('brasa', [[165, 0], [110, 1.9]])],
+  cojin: [seq('fieltro', [[262, 0], [330, .7], [392, 1.4], [494, 2.3], [440, 3.2], [392, 4]]), seq('fieltro', [[392, 0], [523, .22]]), seq('fieltro', [[494, 0], [392, .8], [330, 1.6], [262, 2.6]])],
+  laminas: [seq('kalimba', [[294, 0], [440, .32], [587, .64], [740, .96], [587, 1.6], [880, 1.92], [740, 2.6]]), seq('kalimba', [[587, 0], [880, .16]]), seq('kalimba', [[880, 0], [740, .3], [587, .6], [440, .9], [294, 1.5]])],
+  pines: [seq('caja', Array.from({ length: 14 }, (_, i) => [[659, 784, 988, 1175, 1319][(i * 3) % 5], i * .24])), seq('caja', [[988, 0], [1175, .08], [1319, .16]]), seq('caja', [[1319, 0], [1175, .3], [988, .6], [784, 1], [659, 1.5]])],
+  interruptor: [seq('tecla', [[392, 0], [494, .5], [587, 1], [784, 1.5]]), seq('tecla', [[587, 0], [0, .16]]), seq('tecla', [[587, 0], [392, .5], [0, 1.1]])],
+  portal: [seq('gong', [[82, 0], [110, 2.4], [165, 4.6]]), seq('gong', [[220, 0]], .2, 2.4), seq('gong', [[165, 0], [82, 2]])],
+  gota: [seq('gota', [[523, 0], [659, .5], [784, .85], [587, 1.5], [880, 1.9], [1047, 2.6]]), seq('gota', [[784, 0], [1047, .2]]), seq('gota', [[1047, 0], [784, .5], [523, 1.2]])],
+};
+</script><script>const dia = (x, y, a, b2, f, o = .75) => T(x, y, a, 34, { a: 'start', f, w: 500 }) + T(x, y + 32, b2, 20, { a: 'start', f, o });
+const CONCEPTOS = [
+{ id: 'guijarro', n: 'Guijarro', font: 'Urbanist', col: { base: '#e3e7ed', acc: '#ff6a55', alt: '#ffffff', hi: '#ffffff', lo: '#97a3b8' }, ink: '#384254',
+  d: 'Porcelana clara y una sola piedra lisa. Se hincha cuando inhalas y se hunde cuando exhalas.',
+  s: [
+  { c: 'Presionas la piedra y empieza', gl: `vec2 q=p-vec2(150,410);float r=length(q),a=atan(q.x,-q.y)/6.2832;a=a<0.?a+1.:a;float d=abs(r-110.)-7.;H-=6.*up(d,2.5);float on=step(a,.4667);K=on*aa(d+2.);H+=on*4.*up(d+2.,1.6);float e=length(q*vec2(1.,1.05))-(78.+b*2.);H+=5.*up(e,3.)+17.*dome(e,62.);K=max(K,aa(r-6.));G=aa(e)*.35;`, svg: c => T(150, 172, '5:40', 88, { f: c, w: 300, ls: -2 }) + T(150, 210, '28 minutos', 21, { f: c, o: .8 }) },
+  { c: 'La postura descansa en un plato', pose: t => { const c = cycle(['guerrero', 'triangulo'], t, 5, 2.4); return [c.p, 150, 388, 1.24, c.n]; }, gl: `float d=length(p-vec2(150,315))-128.;H-=9.*up(d,4.);vec2 B=bod(p);float e=B.x;H+=4.*up(e,1.8)+1.15*B.y;K=-aa(e);G=aa(e)*.3;for(int i=0;i<5;i++){float f=length(p-vec2(98.+float(i)*26.,592))-8.;if(i<2){H+=5.*dome(f,8.);K=max(K,aa(f));}else H-=4.*up(f,1.8);}`, svg: c => T(150, 100, 'Guerrero dos', 30, { x: 'data-f=\"0\"', f: c, w: 500 }) + T(150, 530, 'Hombros sueltos', 22, { x: 'data-f=\"1\"', f: c, o: .85 }) },
+  { c: 'Sube al inhalar, se hunde al exhalar', f: 2.6, gl: `float r=length(p-vec2(150,325)),z=mix(-34.,34.,b);float e=r-126.;H+=z*bowl(r,126.);H-=3.*up(abs(e-9.)-3.,2.);float f=r-mix(12.,5.,b);K=aa(f);H+=3.*up(f,1.5);G=.25*aa(e);`, svg: () => '' },
+  { c: 'Nueve huecos, una piedra por nivel', gl: `for(int i=0;i<9;i++){vec2 c=vec2(66.+float(i%3)*84.,126.+float(i/3)*96.);float d=length(p-c)-33.;H-=7.*up(d,3.);if(i<3){float e=length((p-c)*vec2(1.,1.06))-(i==2?25.+b:25.);H+=4.*up(e,2.)+12.*dome(e,20.);if(i==2)K=aa(e);else K=min(K,-aa(e));G+=aa(e)*.4;}}`, svg: c => dia(34, 500, 'Volver', 'Nivel 3 de 9', c) },
+] },
+{ id: 'arcilla', n: 'Arcilla', font: 'Young Serif', col: { base: '#c97556', acc: '#7d2f1c', alt: '#e79c7c', hi: '#f4b596', lo: '#5e2110' }, ink: '#2c0d05',
+  d: 'Barro que conserva tu huella. Cada mañana hundes el pulgar y al mes tienes una tablilla escrita con tus días.',
+  s: [
+  { c: 'Hundes el pulgar para empezar', gl: `H=fb(p/26.)*3.+ns(p/1.7)*.35;vec2 q=rot(.22)*(p-vec2(150,440));float r=length(q/vec2(1.,1.28));H-=22.*bowl(r,66.);H+=5.*exp(-pow((r-67.)/7.,2.));vec2 w=q+vec2(0,10)+vec2(ns(q/18.),ns(q/18.+9.))*9.;H+=.95*sin(length(w*vec2(1.,.72))*1.35)*smoothstep(56.,42.,r);`, svg: c => T(150, 168, '5:40', 80, { f: c }) + T(150, 208, '28 minutos', 21, { f: c, o: .85 }) },
+  { c: 'La figura, modelada a mano', pose: t => ['cobra', 150, 400, 1.68], gl: `H=fb(p/26.)*3.+ns(p/1.7)*.35;float s=box(p-vec2(150,412),vec2(136,15),13.);H+=9.*up(s,4.);vec2 B=bod(p);float e=B.x+(fb(p/9.)-.5)*1.6;H+=5.*up(e,2.)+1.15*B.y+(ns(p*vec2(.12,.5))-.5)*1.6*up(e,2.);K=-aa(e);`, svg: c => T(150, 108, 'Cobra', 38, { f: c }) + T(150, 540, 'Abre el pecho', 23, { f: c }) },
+  { c: 'El torno abre el cuenco contigo', f: 1.5, gl: `vec2 q=p-vec2(150,325);float a=atan(q.y,q.x),r=length(q)*(1.+.018*sin(a*2.-t*1.4));float M=mix(42.,96.,b);H=fb(p/26.)*2.;float e=r-M-26.;H+=30.*up(e,10.)-34.*bowl(r,M+4.)+6.*exp(-pow((r-M-8.)/7.,2.));H+=1.5*sin(r*.62-a+t*1.8)*up(e,4.);float w=length(q)-140.;H+=5.*up(w,3.);K=-.75*up(e,2.);`, svg: () => '' },
+  { c: 'Una huella por mañana', gl: `H=fb(p/26.)*2.4+ns(p/1.7)*.35;vec2 g=(p-vec2(18,46))/vec2(66,70);ivec2 c=ivec2(floor(g));if(c.x>=0&&c.x<4&&c.y>=0&&c.y<6){int i=c.y*4+c.x;vec2 q=(fract(g)-.5)*vec2(66,70);q=rot((hs(vec2(c)+3.)-.5)*.9)*q;float r=length(q/vec2(1.,1.25));if(!falta(i)){H-=12.*bowl(r,21.);H+=2.4*exp(-pow((r-22.)/3.,2.))+.7*sin(length(q+vec2(0,4))*1.9)*smoothstep(18.,13.,r);if(i==23)K=.9*smoothstep(21.,17.,r);}}`, svg: c => T(30, 536, '21 huellas', 34, { a: 'start', f: c }) + T(30, 572, 'Nivel 3, Volver', 21, { a: 'start', f: c, o: .9 }) },
+] },
+{ id: 'arena', n: 'Arena', font: 'Marcellus', col: { base: '#dcc6b8', acc: '#b4553c', alt: '#4a474e', hi: '#fbefe6', lo: '#7d5f50' }, ink: '#3d2c23',
+  d: 'Un jardín de arena. El rastrillo dibuja surcos alrededor de tu cuerpo y tu quietud los mantiene perfectos.',
+  s: [
+  { c: 'Mueves la piedra y rastrillas', gl: `H=ns(p/1.1)*.5+fb(p/60.)*4.;vec2 q=p-vec2(168,440);float d=length(q*vec2(1.,1.12))-38.;float f=smoothstep(236.,262.,p.y),w=d<58.?d:p.x+7.*sin(p.y/60.);H+=(d<58.&&d>56.?-1.:1.)*2.9*sin(w*.698)*f*smoothstep(-1.,3.,d);H+=(5.*up(d,2.)+26.*dome(d,36.));K=-aa(d);G=aa(d)*.35;`, svg: c => T(150, 158, '5:40', 82, { f: c }) + T(150, 198, '28 minutos', 21, { f: c, o: .9 }) },
+  { c: 'Tu cuerpo deja la impronta', pose: t => ['triangulo', 150, 436, 1.52], gl: `H=ns(p/1.1)*.5;vec2 B=bod(p);float e=B.x;float y=smoothstep(140.,152.,p.y)*smoothstep(516.,504.,p.y);float w=e<46.?e:p.y;H+=2.7*sin(w*.698)*smoothstep(1.,4.,e)*(e<46.?1.:y);H-=11.*up(e,3.);K=-.62*aa(e);`, svg: c => T(150, 98, 'Triángulo', 34, { f: c }) + T(150, 562, 'Alarga antes de bajar', 22, { f: c }) },
+  { c: 'Los surcos se abren con el aire', f: 1, gl: `H=ns(p/1.1)*.5;vec2 q=p-vec2(150,325);float r=length(q),d=r-26.;float e=smoothstep(0.,1.,(mix(70.,290.,b)-d)/40.);H+=mix(.7,3.4,e)*sin(d*.571-t*.5)*smoothstep(0.,4.,d);H+=5.*up(d,2.)+20.*dome(d,25.);K=-aa(d);G=aa(d)*.35;`, svg: () => '' },
+  { c: 'Nueve piedras completan el jardín', gl: `H=ns(p/1.1)*.5;vec2 S[9]=vec2[9](vec2(78,398),vec2(196,428),vec2(140,300),vec2(236,318),vec2(58,236),vec2(196,214),vec2(110,140),vec2(236,116),vec2(44,84));float A[9]=float[9](24.,17.,29.,14.,16.,21.,15.,19.,13.);float d=1e4;int n=0;for(int i=0;i<9;i++){float e=length((p-S[i])*vec2(1.,1.1))-A[i];if(e<d){d=e;n=i;}}float w=d<24.?d:p.y;H+=2.3*sin(w*.785)*smoothstep(0.,3.,d)*smoothstep(476.,464.,p.y);if(n<3){H+=5.*up(d,2.)+20.*dome(d,A[n]);K=n==2?aa(d):-aa(d);G=aa(d)*.35;}else H-=5.*up(d,4.);`, svg: c => T(30, 540, 'Volver', 36, { a: 'start', f: c }) + T(30, 574, 'Nivel 3 de 9', 21, { a: 'start', f: c, o: .9 }) },
+] },
+{ id: 'brasa', n: 'Brasa', font: 'Outfit', col: { base: '#26282e', acc: '#ff7a38', alt: '#34373f', hi: '#5a5f6b', lo: '#07080a' }, ink: '#f4ede6',
+  d: 'Grafito oscuro con luz atrapada debajo. No encandila al despertar: solo ves lo que arde.',
+  s: [
+  { c: 'Deslizas la brasa hasta el final', molde: x => { x.font = '500 106px Outfit'; x.fillText('5:40', 150, 250); }, gl: `vec2 m=texture(tx,p/vec2(300,650)).rg;H-=4.*m.r;E=m.r*.92+m.g*.16*(1.-m.r);float d=box(p-vec2(150,478),vec2(118,35),35.);H-=10.*up(d,3.);float X=70.+b*30.;float e=length(p-vec2(X,478))-26.;H+=(12.*up(e,2.)+9.*dome(e,26.));K=aa(e);E=max(E,.5*aa(e));E+=.55*exp(-max(e,0.)/11.)*(1.-aa(e))*up(d,2.);`, svg: c => T(150, 296, '28 minutos', 21, { f: c, o: .85 }) + [0, 1, 2].map(i => `<path d="M${182 + i * 17} 469l9 9l-9 9" fill="none" stroke="${c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" opacity="${.3 + i * .22}"/>`).join('') },
+  { c: 'La luz se escapa por tu contorno', pose: t => { const c = cycle(['guerreroUno', 'saludo', 'arbol'], t, 5, 2.4); return [c.p, 150, 468, 1.68, c.n]; }, gl: `vec2 B=bod(p);float e=B.x;H+=5.*up(e,1.6)+.95*B.y;K=-.5*aa(e);E=(1.-aa(e+.4))*(1.05*exp(-max(e,0.)/6.)+.32*exp(-max(e,0.)/30.));E*=.8+.2*b;`, svg: c => T(150, 94, 'Guerrero uno', 29, { x: 'data-f=\"0\"', f: c }) + T(150, 562, 'Hunde el talón de atrás', 22, { x: 'data-f=\"1\"', f: c, o: .9 }) },
+  { c: 'El aro se enciende al inhalar', f: 2.4, gl: `float r=length(p-vec2(150,325)),M=mix(56.,104.,b),e=r-M;H+=11.*up(e,3.)+10.*dome(e,M);E=(1.-aa(e))*(mix(.35,1.1,b)*exp(-max(e,0.)/mix(4.,11.,b))+.22*b*exp(-max(e,0.)/38.));`, svg: () => '' },
+  { c: 'Se enciende una ranura por nivel', gl: `vec2 q=p-vec2(150,268);for(int i=0;i<9;i++){float a=-2.094+float(i)*.5236;vec2 z=rot(a)*q;float d=box(z-vec2(0,-98),vec2(10.5,29),10.5);H-=8.*up(d,2.6);if(i<3){float l=i==2?.62+.38*b:1.;E+=l*(aa(d+3.)*.95+.2*exp(-max(d+3.,0.)/9.));}}float c=length(q)-50.;H+=9.*up(c,3.)+5.*dome(c,48.);`, svg: c => T(150, 288, '3', 58, { f: c, w: 400 }) + T(150, 486, 'Volver', 36, { f: c, w: 400 }) + T(150, 520, '23 sesiones para subir', 20, { f: c, o: .8 }) },
+] },
+{ id: 'cojin', n: 'Cojín', font: 'Nunito', col: { base: '#8ba48f', acc: '#f0b843', alt: '#c3d3bf', hi: '#d3e4d0', lo: '#2d4434' }, ink: '#12251a',
+  d: 'Todo es tela acolchada. La pantalla parece tan blanda como el lugar donde te sientas.',
+  s: [
+  { c: 'Presionas el botón del cojín', gl: `H=ns(p*vec2(1.4,1.4))*.3;vec2 q=p-vec2(150,415);float r=length(q),a=atan(q.y,q.x),e=r-106.;H+=30.*dome(e,70.)+4.*up(e,3.);H-=2.6*pow(abs(sin(a*13.)),6.)*smoothstep(16.,40.,r)*smoothstep(104.,84.,r);H+=3.*exp(-pow((r-97.)/3.,2.));H-=(15.+4.*b)*exp(-pow(r/19.,2.));float c=r-14.;H+=4.*up(c,1.6)+5.*dome(c,14.);K=aa(c);`, svg: c => T(150, 168, '5:40', 86, { f: c, w: 300, ls: -2 }) + T(150, 208, '28 minutos', 21, { f: c, w: 600 }) },
+  { c: 'Una figura rellena y cosida', pose: t => { const c = cycle(['nino', 'cobra', 'perro'], t, 5, 2.4); return [c.p, 150, 402, 1.72, c.n]; }, gl: `H=ns(p*1.4)*.3;float s=box(p-vec2(150,318),vec2(134,128),34.);H+=6.*dome(s,18.);vec2 z=rot(.785)*(p-vec2(150,318))/44.;H-=2.4*up(s,4.)*(exp(-pow(sin(z.x*3.1416)*7.,2.))+exp(-pow(sin(z.y*3.1416)*7.,2.)));vec2 B=bod(p);float e=B.x;H+=5.*up(e,2.)+1.3*B.y;float l=abs(e+4.6);H-=1.8*exp(-l*l*1.2);K=-aa(e);K=mix(K,1.,smoothstep(1.,.5,l)*step(.1,sin((p.x+p.y*.7)*.85)));`, svg: c => T(150, 104, 'Postura del niño', 28, { x: 'data-f=\"0\"', f: c, w: 700 }) + T(150, 526, 'Suelta la frente', 23, { x: 'data-f=\"1\"', f: c, w: 600 }) },
+  { c: 'La tela se llena de aire', f: 2, gl: `H=ns(p*1.4)*.3;vec2 q=p-vec2(150,325);vec2 z=rot(.785)*q/62.;vec2 f=fract(z)-.5,c=floor(z+.5);float w=clamp(b*1.5-length(c-z*.0)*.09,0.,1.);float s=abs(sin(z.x*3.1416)*sin(z.y*3.1416));H+=mix(9.,36.,w)*pow(s+.0004,.42);vec2 g=(z-c)*62.;float r=length(g);float d=r-6.;H+=6.*dome(d,6.)+3.*up(d,1.4);if(dot(c,c)<.1)K=aa(d);`, svg: () => '' },
+  { c: 'Cada nivel infla un cuadro', gl: `H=ns(p*1.4)*.3;vec2 g=(p-vec2(27,64))/82.;ivec2 c=ivec2(floor(g));if(c.x>=0&&c.x<3&&c.y>=0&&c.y<3){int i=c.y*3+c.x;vec2 q=(fract(g)-.5)*82.;float d=box(q,vec2(39.),9.);float l=i<2?1.:i==2?.72+.12*b:.12;vec2 n=clamp(q/39.,-1.,1.);n=1.-n*n*n*n;H+=l*(26.*sqrt(n.x*n.y)*aa(d-.6)+2.*up(d,2.));H-=2.5*exp(-pow((d-1.)/1.6,2.));if(i==2)K=aa(d);else if(i<2)K=-aa(d);}`, svg: c => T(30, 516, 'Volver', 36, { a: 'start', f: c, w: 700 }) + T(30, 550, 'Nivel 3 de 9', 21, { a: 'start', f: c, w: 600 }) },
+] },
+{ id: 'laminas', n: 'Láminas', font: 'Familjen Grotesk', col: { base: '#2f52dd', acc: '#ffd23e', alt: '#f2f5ff', hi: '#7f9bff', lo: '#0a1a6b' }, ink: '#ffffff',
+  d: 'Un panel de láminas azules que cambian de grosor. De ahí salen la hora, tu cuerpo y tu respiración.',
+  s: [
+  { c: 'La hora sale del panel', molde: x => { x.font = '600 106px "Familjen Grotesk"'; x.letterSpacing = '7px'; x.save(); x.scale(1, 1.7); x.fillText('5:40', 153, 196); x.restore(); }, gl: `float P=9.,y=(floor(p.y/P)+.5)*P;vec2 M=texture(tx,vec2(p.x,y)/vec2(300,650)).rg;float m=max(M.r*.9,smoothstep(.42,.75,M.g));float h=mix(1.9,7.9,m)*.5,d=abs(p.y-y)-h;H+=(3.+8.*m)*dome(d,h+.6);K=-m*aa(d);float z=box(p-vec2(150,520),vec2(84,29),29.);if(z<8.){H*=smoothstep(3.,8.,z);K*=step(0.,z);}H+=11.*up(z,2.6)+3.*dome(z,28.);K=mix(K,1.,aa(z));`, svg: () => T(150, 528, '28 minutos', 23, { f: '#1b2350', w: 600 }) },
+  { c: 'El cuerpo aparece entre líneas', pose: t => { const c = cycle(['perro', 'cobra', 'guerrero'], t, 4, 2.4); return [c.p, 150, 430, 1.66, c.n]; }, gl: `float P=8.,y=(floor(p.y/P)+.5)*P;float e=bod(vec2(p.x,y)).x;float m=smoothstep(3.,-3.,e)*step(130.,p.y)*step(p.y,500.);float h=mix(1.7,7.2,m)*.5,d=abs(p.y-y)-h;float f=smoothstep(122.,132.,p.y)*smoothstep(508.,498.,p.y);H+=f*(2.4+8.*m)*dome(d,h+.5);K=-m*aa(d);`, svg: c => T(150, 96, 'Perro boca abajo', 27, { x: 'data-f=\"0\"', f: c, w: 500 }) + T(150, 560, 'Sube la cadera', 23, { x: 'data-f=\"1\"', f: c }) },
+  { c: 'Una onda recorre el panel', f: 1.8, gl: `float P=11.,y=(floor(p.y/P)+.5)*P;float r=length(vec2(p.x,y)-vec2(150,325));float m=smoothstep(mix(30.,190.,b)+34.,mix(30.,190.,b)-34.,r)*(.72+.28*cos(r/13.-t*1.6));float h=mix(1.8,9.8,m)*.5,d=abs(p.y-y)-h;H+=(2.4+10.*m)*dome(d,h+.6);K=-m*aa(d);`, svg: () => '' },
+  { c: 'Las láminas se levantan por nivel', gl: `float y0=500.;for(int i=0;i<9;i++){float y=y0-float(i)*51.;float d=box(p-vec2(150,y),vec2(124,19),19.);H-=6.*up(d,2.6);if(i<3){float w=i==2?78.+b*5.:119.;float e=box(p-vec2(31.+w,y),vec2(w,15),15.);H+=12.*up(e,2.4)+4.*dome(e,15.);K=mix(K,i==2?1.:-1.,aa(e));}}`, svg: c => NIVELES.map((n, i) => T(48, 507 - i * 51, n, 20, { a: 'start', w: i < 3 ? 700 : 400, f: i < 3 ? '#1b2350' : c })).join('') + T(150, 590, 'Nivel 3 de 9', 22, { f: c }) },
+] },
+{ id: 'pines', n: 'Pines', font: 'Lexend', col: { base: '#cbc5ec', acc: '#4b35b8', alt: '#ff6f91', hi: '#ffffff', lo: '#7466b4' }, ink: '#271c5e',
+  d: 'Una superficie de pines que se levantan solos, como el juguete de escritorio. La figura se forma frente a ti.',
+  s: [
+  { c: 'Apoyas la mano y se hunde', molde: x => { x.font = '600 112px Lexend'; x.letterSpacing = '3px'; x.fillText('5:40', 152, 256); }, gl: `float P=7.5;vec2 c=(floor(p/P)+.5)*P;float m=smoothstep(.35,.65,texture(tx,c/vec2(300,650)).r);float r=length(c-vec2(150,470)),z=smoothstep(78.,30.,r)*(.7+.3*b);float d=length(p-c)-3.15;H-=z*14.;H+=(2.8+m*3.5)*dome(d,3.15)+m*8.*up(d,1.2);K=m*aa(d);if(z>.02)K=-aa(d)*smoothstep(.0,.6,z);`, svg: c => '' },
+  { c: 'Los pines forman la postura', pose: t => { const c = cycle(['arbol', 'guerrero', 'triangulo'], t, 4, 2.4); return [c.p, 150, 474, 1.66, c.n]; }, gl: `float P=8.;vec2 c=(floor(p/P)+.5)*P;float e=bod(c).x,m=smoothstep(2.5,-2.5,e);float f=step(124.,c.y)*step(c.y,508.);float d=length(p-c)-3.35;H+=f*((2.6+m*4.)*dome(d,3.35)+m*8.*up(d,1.));K=f*m*aa(d);`, svg: c => T(150, 92, 'Árbol', 32, { x: 'data-f=\"0\"', f: c, w: 500 }) + T(150, 560, 'Mira un punto fijo', 21, { x: 'data-f=\"1\"', f: c }) },
+  { c: 'Una ola sigue tu respiración', f: 2, gl: `float P=12.;vec2 c=(floor(p/P)+.5)*P;c.y+=1.;float r=length(c-vec2(150,325)),M=mix(24.,168.,b);float m=smoothstep(M+26.,M-26.,r)*(.75+.25*cos(r/15.-t*1.8));float d=length(p-c)-4.9;H+=(3.4+m*5.)*dome(d,4.9)+m*12.*up(d,1.2);K=m*m*aa(d);`, svg: () => '' },
+  { c: 'Un pin se levanta cada día', gl: `vec2 g=(p-vec2(24,60))/21.;ivec2 c=ivec2(floor(g));if(c.x>=0&&c.x<12&&c.y>=0&&c.y<18){int i=c.y*12+c.x;vec2 q=(fract(g)-.5)*21.;bool on=i<24&&!falta(i);float d=length(q)-7.;if(on){H+=9.*up(d,1.6)+7.*dome(d,7.);K=i==23?-aa(d):aa(d);}else H-=3.6*up(length(q)-5.,1.8);}`, svg: c => T(30, 532, 'Volver', 36, { a: 'start', f: c, w: 500 }) + T(30, 566, 'Nivel 3, día 24', 20, { a: 'start', f: c }) },
+] },
+{ id: 'interruptor', n: 'Interruptor', font: 'Bricolage Grotesque', col: { base: '#f3cf62', acc: '#e2452a', alt: '#fff3cf', hi: '#fff6d4', lo: '#a87413' }, ink: '#3a2704',
+  d: 'Un solo mando físico y grande en cada pantalla. Se entiende con los ojos medio cerrados.',
+  s: [
+  { c: 'Enciendes el día', gl: `vec2 q=p-vec2(150,366);float d=box(q,vec2(86,150),42.);H-=12.*up(d,3.);float e=box(q,vec2(77,141),35.);float s=tanh(sin(t*.7+1.)*5.);H+=up(e,2.4)*(17.+s*q.y/141.*13.)+3.*dome(e,20.);float g=1.-smoothstep(0.,3.,abs(q.y));H-=2.5*g*up(e,2.);K=-.5*aa(e);float f=length(q-vec2(0,-76))-17.;K=mix(K,1.,aa(f)*(s>0.?1.:.35));`, svg: c => T(150, 156, '5:40', 84, { f: c, w: 600, ls: -3 }) + T(150, 562, '28 minutos', 22, { f: c, w: 500 }) + `<circle cx="150" cy="442" r="15" fill="none" stroke="${c}" stroke-width="3" opacity=".7"/>` },
+  { c: 'Una tecla para pasar', pose: t => { const c = cycle(['barco', 'puente'], t, 5, 2.4); return [c.p, 150, 326, 1.5, c.n]; }, gl: `float d=box(p-vec2(150,236),vec2(126,136),40.);H-=11.*up(d,3.);vec2 B=bod(p);float e=B.x;H+=5.*up(e,1.8)+1.1*B.y;K=aa(e);float f=box(p-vec2(150,540),vec2(112,40),30.);H+=15.*up(f,3.4)+5.*dome(f,30.);K=min(K,0.)+max(K,0.)-.55*aa(f);`, svg: c => T(150, 424, 'Barco', 32, { x: 'data-f=\"0\"', f: c, w: 700 }) + T(150, 456, '3 respiraciones', 21, { f: c, w: 500 }) + T(150, 548, 'Siguiente', 24, { f: c, w: 700 }) },
+  { c: 'El mando sube y baja contigo', f: 1.6, gl: `vec2 q=p-vec2(150,325);float d=box(q,vec2(56,206),56.);H-=14.*up(d,3.4);float Y=mix(148.,-148.,b);float e=length(q-vec2(0,Y))-46.;for(int i=-6;i<=6;i++){float l=box(q-vec2(0,float(i)*24.),vec2(9,1.6),1.6);H-=2.*up(l,1.4);}H=mix(H,8.+13.*dome(e,46.),up(e,1.8));H-=6.*bowl(length(q-vec2(0,Y)),26.);K=aa(e);`, svg: c => T(150, 84, 'Inhala', 28, { f: c, w: 700 }) + T(150, 586, 'Exhala', 28, { f: c, w: 700 }) },
+  { c: 'Nueve interruptores', gl: `for(int i=0;i<9;i++){float y=92.+float(i)*50.;float d=box(p-vec2(238,y),vec2(33,17),17.);H-=8.*up(d,2.4);bool on=i<3;if(on)K=max(K,(i==2?.55+.45*b:1.)*aa(d));float e=length(p-vec2(on?254.:222.,y))-13.;H=mix(H,3.+9.*dome(e,13.),up(e,1.4));K=mix(K,-.9,aa(e));}`, svg: c => NIVELES.map((n, i) => T(30, 99 + i * 50, n, 21, { a: 'start', f: c, w: i === 2 ? 800 : 500, o: i < 3 ? 1 : .82 })).join('') + T(30, 584, 'Nivel 3 de 9', 23, { a: 'start', f: c, w: 700 }) },
+] },
+{ id: 'portal', n: 'Portal', font: 'Red Hat Display', col: { base: '#4a3f73', acc: '#ffc3a1', alt: '#1f1740', hi: '#8576bd', lo: '#150d33' }, ink: '#fff3ea',
+  d: 'Nueve arcos, uno dentro de otro, y una luz al fondo. Meditar es cruzarlos de uno en uno.',
+  s: [
+  { c: 'Tocas la luz para entrar', gl: `vec2 q=p-vec2(150,566);for(int i=0;i<6;i++){float w=126.-float(i)*17.,d=arch(q,w,366.-float(i)*30.);H-=9.*up(d,1.8);}float d=arch(q,24.,196.);E=aa(d)*(.82+.18*b)+(1.-aa(d))*.5*exp(-max(d,0.)/26.)*(.7+.3*b);`, svg: c => T(150, 128, '5:40', 82, { f: c, w: 300, ls: -2 }) + T(150, 164, '28 minutos', 21, { f: c, o: .9 }) },
+  { c: 'La figura se recorta en la luz', pose: t => { const c = cycle(['saludo', 'montana', 'arbol'], t, 5, 2.4); return [c.p, 150, 512, 1.5, c.n]; }, gl: `vec2 q=p-vec2(150,512);for(int i=0;i<3;i++){float d=arch(q,130.-float(i)*13.,386.-float(i)*22.);H-=9.*up(d,1.8);}float d=arch(q,92.,322.);vec2 B=bod(p);float e=B.x;E=aa(d)*(.86-.34*smoothstep(-40.,-320.,q.y))*(1.-aa(e));H+=6.*up(e,1.6)+B.y;K=-aa(e);`, svg: c => T(150, 86, 'Saludo', 30, { x: 'data-f=\"0\"', f: c, w: 500 }) + T(150, 566, 'Estira los costados', 22, { x: 'data-f=\"1\"', f: c }) },
+  { c: 'Los arcos respiran hacia adentro', f: 2, gl: `vec2 q=p-vec2(150,650);float B=mix(-10.,16.,b);for(int i=0;i<9;i++){float f=float(i);float w=140.-f*13.5+B*(f/8.),d=arch(q,w,612.-f*48.+B*(f/8.)*2.4);H-=(8.+3.*sin(b*3.14+f*.5))*up(d,2.);if(i==8)E=aa(d)*mix(.55,1.,b)+(1.-aa(d))*mix(.25,.62,b)*exp(-max(d,0.)/mix(24.,56.,b));}`, svg: () => '' },
+  { c: 'Tres arcos cruzados, seis por delante', gl: `vec2 q=p-vec2(150,484);for(int i=0;i<9;i++){float f=float(i),d=arch(q,128.-f*13.,426.-f*42.);H-=7.*up(d,1.6);if(i<3){float n=arch(q,128.-(f+1.)*13.,426.-(f+1.)*42.);float l=i==2?.72+.28*b:.34+.13*f;E=mix(E,l,aa(d)*(1.-aa(n)));}}`, svg: c => T(30, 548, 'Volver', 36, { a: 'start', f: c, w: 500 }) + T(30, 582, 'Nivel 3 de 9', 21, { a: 'start', f: c, o: .9 }) },
+] },
+{ id: 'gota', n: 'Gota', font: 'Albert Sans', col: { base: '#cfe2e0', acc: '#58c4b8', alt: '#f7fffd', hi: '#ffffff', lo: '#6f979a' }, ink: '#17393c',
+  d: 'Metal líquido y nacarado. Las partes de la rutina son gotas que se juntan y tu cuerpo fluye de una postura a otra.',
+  s: [
+  { c: 'Juntas las gotas para empezar', gl: `float w=sin(t*.9)*2.;float e=length(p-vec2(104,300.+w))-46.;e=sm(e,length(p-vec2(110,388.-w))-27.,34.);e=sm(e,length(p-vec2(104,474.+w))-46.,34.);H+=6.*up(e,2.2)+liq(gota(p-vec2(104,300.+w),50.)+gota(p-vec2(104,474.+w),50.)+gota(p-vec2(110,388.-w),34.));K=-.75*aa(e);G=aa(e)*1.9;`, svg: c => T(150, 158, '5:40', 82, { f: c, w: 300, ls: -2 }) + [['Cuerpo', 12, 300], ['Aire', 4, 388], ['Mente', 12, 474]].map(([a, m, y]) => T(172, y - 2, a, 23, { a: 'start', f: c, w: 600 }) + T(172, y + 24, m + ' min', 20, { a: 'start', f: c, o: .85 })).join('') },
+  { c: 'El cuerpo fluye entre posturas', pose: t => { const c = cycle(['guerreroUno', 'perro', 'cobra', 'triangulo'], t, 3, 2.6); return [c.p, 150, 452, 1.62, c.n]; }, gl: `vec2 B=bod(p);float e=B.x;e=sm(e,length(p-vec2(150.+sin(t*.5)*70.,482.+sin(t*.8)*5.))-7.,26.);H+=5.*up(e,2.)+max(1.2*B.y,8.*dome(e,6.));K=-.7*aa(e);G=aa(e)*1.95;`, svg: c => T(150, 98, 'Guerrero uno', 29, { x: 'data-f=\"0\"', f: c, w: 500 }) + T(150, 562, 'Sin pausa, al ritmo del aire', 21, { f: c }) },
+  { c: 'Se separa y se vuelve una', f: 1.6, gl: `vec2 q=p-vec2(150,325);float S=(1.-b)*78.,e=length(q)-mix(24.,84.,b),z=gota(q,mix(30.,96.,b));for(int i=0;i<6;i++){float a=float(i)*1.0472+t*.22;vec2 c=vec2(cos(a),sin(a)*1.12)*S;e=sm(e,length(q-c)-mix(23.,40.,b),38.);z+=gota(q-c,mix(28.,60.,b));}H+=6.*up(e,2.4)+liq(z);K=-.7*aa(e);G=aa(e)*1.95;`, svg: () => '' },
+  { c: 'Tu gota crece con cada nivel', gl: `vec2 q=p-vec2(150,262);float e=1e4,z=0.;for(int i=0;i<3;i++){float f=float(i);vec2 c=vec2(cos(f*2.0944+.4+t*.08),sin(f*2.0944+.4+t*.08))*27.;e=sm(e,length(q-c)-(37.+(i==2?b*3.:0.)),26.);z+=gota(q-c,50.);}float m=1e4;for(int i=0;i<6;i++){float a=float(i)*1.0472+.2;m=min(m,length(q-vec2(cos(a),sin(a)*1.16)*112.)-12.);}H-=4.*up(m,2.4);H+=6.*up(e,2.2)+liq(z);K=.8*aa(e);G=aa(e)*1.8;`, svg: c => T(30, 516, 'Volver', 36, { a: 'start', f: c, w: 600 }) + T(30, 550, 'Nivel 3 de 9', 21, { a: 'start', f: c }) },
+] },
+];
+</script><script>// Superficies como mapas de altura: la primera pasada calcula el relieve y la segunda lo ilumina desde arriba a la izquierda.
+const COM = `#version 300 es
+precision highp float; precision highp int;
+uniform vec2 R; uniform float t,b; uniform vec4 ca[24],cb[24]; uniform vec3 bp; uniform int bn; uniform sampler2D tx;
+float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){return ns(p)*.55+ns(p*2.1+7.)*.3+ns(p*4.3+3.)*.15;}
+float box(vec2 p,vec2 s,float r){vec2 q=abs(p)-s+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+float up(float d,float w){return smoothstep(w,-w,d);}
+float aa(float d){return smoothstep(.6,-.6,d);}
+float dome(float d,float r){float q=clamp(-d/r,0.,1.);return sqrt(q*(2.-q));}
+float bowl(float r,float a){float q=clamp(1.-r*r/(a*a),0.,1.);return q*q*(3.-2.*q);}
+float sm(float a,float c,float k){float h=max(k-abs(a-c),0.)/k;return min(a,c)-h*h*k*.25;}
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+float arch(vec2 p,float w,float h){return max(length(vec2(p.x,min(p.y+h-w,0.)))-w,p.y);}
+vec2 bod(vec2 q){vec2 p=(q-bp.xy)/bp.z;float d=1e5,c=1e5,id=0.,z=0.,y=0.;for(int i=0;i<24;i++){if(i>=bn)break;vec4 A=ca[i],B=cb[i];if(A.w!=id){d=sm(d,c,5.);z+=y*y*y*y;c=1e5;y=0.;id=A.w;}vec2 v=B.xy-A.xy,w=p-A.xy;float h=clamp(dot(w,v)/max(dot(v,v),1e-4),0.,1.),r=mix(A.z,B.z,h),l=length(w-h*v);c=min(c,l-r);y=max(y,sqrt(max(r*r-l*l,0.)));}z+=y*y*y*y;return vec2(sm(d,c,5.),sqrt(sqrt(z)))*bp.z;}
+float gota(vec2 q,float r){float z=max(1.-dot(q,q)/(r*r),0.);return r*r*z*z;}
+float liq(float z){return 46.*tanh(sqrt(z)*.82/46.);}
+bool falta(int i){return i==5||i==11||i==12;}
+`;
+const LUZ = `#version 300 es
+precision highp float; uniform vec2 R; uniform sampler2D hm; uniform vec3 base,acc,alt,hi,lo; uniform vec2 fu; out vec4 o;
+vec2 p; vec4 S(vec2 q){return texture(hm,vec2(q.x/300.,1.-q.y/650.));}
+const vec2 L=vec2(-.7071);
+float g(float r){return (S(p-L*r).x-S(p+L*r).x)/(2.*r);}
+void main(){p=vec2(gl_FragCoord.x/R.x*300.,650.-gl_FragCoord.y/R.y*650.);vec4 s=S(p);float h=s.x;
+float lum=.34*g(.9)+.26*g(2.4)+.30*g(6.)+.42*g(12.)+.38*g(20.);
+float sh=0.;for(int i=1;i<=18;i++){float q=float(i)*1.5;sh=max(sh,(S(p+L*q).x-h-q*.5)/(2.5+q*.32));}sh=clamp(sh,0.,1.);
+float ao=0.;for(int i=0;i<8;i++){float a=float(i)*.7854;ao+=max(0.,S(p+vec2(cos(a),sin(a))*6.).x-h);}ao=1.-exp(-ao*.022);
+float k=s.y;vec3 c=k>0.?mix(base,acc,min(k,1.)):mix(base,alt,min(-k,1.));
+vec3 D=mix(lo,c*c*.45,min(abs(k),1.));vec3 Hc=mix(hi,mix(c,vec3(1.),.14+.5*dot(c,vec3(.3,.6,.1))),min(abs(k),1.));
+c*=1.045-.09*dot(p/vec2(300.,650.),vec2(.5));
+c=lum>0.?mix(c,Hc,(1.-exp(-lum*fu.x*1.7))*.95):mix(c,D,(1.-exp(lum*fu.y*1.25))*.85);
+c=mix(c,D,sh*.5*fu.y);c=mix(c,D,ao*.5*fu.y);
+float G=s.w;if(G>0.){vec2 dn=vec2(S(p+vec2(1.3,0)).x-S(p-vec2(1.3,0)).x,S(p+vec2(0,1.3)).x-S(p-vec2(0,1.3)).x)/2.6;vec3 n=normalize(vec3(-dn,1.1));
+float sp=pow(max(dot(n,normalize(vec3(-.55,-.65,1.1))),0.),70.),fr=1.-n.z;c+=min(G,1.)*(sp*.9+pow(max(dot(n,normalize(vec3(.7,.75,.9))),0.),24.)*.16);
+if(G>1.){vec3 ir=.5+.5*cos(6.283*(fr*1.7+p.y*.0016+vec3(.0,.33,.62)));c=mix(c,c*(.62+ir*.62)+ir*.1,(G-1.)*smoothstep(.02,.4,fr));}}
+float E=s.z;c=mix(c,acc,clamp(E,0.,1.));c+=acc*max(0.,E-.65)*.55;
+o=vec4(c,1.);}`;
+const VS = '#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}';
+const GLC = document.createElement('canvas'), gl = GLC.getContext('webgl2', { antialias: false, alpha: false });
+let luz, fbo, htex, blanco, FW = 0, FH = 0;
+const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255);
+function programa(fs) {
+  const p = gl.createProgram();
+  for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, fs]]) { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x), fs.slice(-900)); gl.attachShader(p, x); }
+  gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); const u = {}; return { p, u: n => n in u ? u[n] : (u[n] = gl.getUniformLocation(p, n)) };
+}
+function tamano(w, h) {
+  if (w <= FW && h <= FH) return; FW = Math.max(w, FW); FH = Math.max(h, FH); GLC.width = FW; GLC.height = FH;
+}
+function iniciar() {
+  gl.getExtension('EXT_color_buffer_float'); gl.getExtension('EXT_color_buffer_half_float'); gl.getExtension('OES_texture_float_linear');
+  const v = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, v); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  luz = programa(LUZ); fbo = gl.createFramebuffer(); htex = new Map();
+  blanco = textura(null);
+}
+function textura(src) { const x = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x); if (src) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); for (const [k, m] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, m); return x; }
+function alturas(w, h) { const k = w + 'x' + h; if (!htex.has(k)) { const x = textura(null); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null); htex.set(k, x); } return htex.get(k); }
+// Texto como relieve: rojo = nítido, verde = difuso
+function molde(fn) { const c = document.createElement('canvas'); c.width = 600; c.height = 1300; const x = c.getContext('2d'); x.scale(2, 2); x.textAlign = 'center'; x.globalCompositeOperation = 'lighter'; x.fillStyle = '#f00'; fn(x); x.filter = 'blur(5px)'; x.fillStyle = '#0f0'; fn(x); return textura(c); }
+function pintar(v, t) {
+  const { q, c, cv } = v, w = Math.min(780, Math.round((cv.clientWidth || 300) * Math.min(devicePixelRatio || 1, 2))), h = Math.round(w * 650 / 300);
+  if (cv.width !== w) { cv.width = w; cv.height = h; }
+  if (!v.p) { v.p = programa(COM + 'out vec4 o;void main(){vec2 p=vec2(gl_FragCoord.x/R.x*300.,650.-gl_FragCoord.y/R.y*650.);float H=0.,K=0.,E=0.,G=0.;' + q.gl + '\no=vec4(H,K,E,G);}'); v.m = q.molde ? molde(q.molde) : blanco; }
+  tamano(w, h); const x = alturas(w, h);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0); gl.viewport(0, 0, w, h);
+  const { p, u } = v.p; gl.useProgram(p); gl.uniform2f(u('R'), w, h); gl.uniform1f(u('t'), t); gl.uniform1f(u('b'), br(t + (q.f || 0)));
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, v.m); gl.uniform1i(u('tx'), 0);
+  if (q.pose) { const [P, X, Y, k, n] = q.pose(t), B = body(P, br(t)), a = new Float32Array(96), d = new Float32Array(96); B.caps.forEach((e, i) => { a.set([e[0], e[1], e[2], e[6]], i * 4); d.set([e[3], e[4], e[5], 0], i * 4); }); gl.uniform4fv(u('ca'), a); gl.uniform4fv(u('cb'), d); gl.uniform1i(u('bn'), B.caps.length); gl.uniform3f(u('bp'), X, Y, k);
+    if (n && v.nom !== n) { v.nom = n; const e = cv.nextElementSibling.querySelectorAll('[data-f]'); e.forEach(x => { x.textContent = FICHA[n][x.dataset.f]; }); } }
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); const z = luz; gl.useProgram(z.p); gl.uniform2f(z.u('R'), w, h); gl.bindTexture(gl.TEXTURE_2D, x); gl.uniform1i(z.u('hm'), 0);
+  for (const k of ['base', 'acc', 'alt', 'hi', 'lo']) gl.uniform3fv(z.u(k), rgb(c.col[k])); gl.uniform2fv(z.u('fu'), c.fu || [1, 1]);
+  gl.drawArrays(gl.TRIANGLES, 0, 3); v.x2.drawImage(GLC, 0, FH - h, w, h, 0, 0, w, h);
+}
+</script>
+<script>
+if (window.top === window) document.documentElement.classList.add('sola');
+const M = document.getElementById('m'), vivos = [], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const obs = new IntersectionObserver(es => es.forEach(e => { e.target._v.on = e.isIntersecting; }), { rootMargin: '80px' });
+let sonando;
+CONCEPTOS.forEach((c, i) => {
+  const s = document.createElement('section'); s.id = c.id;
+  s.innerHTML = `<header><div><h2><span>${i + 11}</span>${c.n}</h2><p>${c.d}</p></div><div class="tn">${['Despertar', 'Cambio', 'Cierre'].map(x => `<button type="button" aria-label="Escuchar el tono de ${x.toLowerCase()} de ${c.n}"><svg viewBox="0 0 9 10"><path d="M0 0L9 5L0 10Z"/></svg>${x}</button>`).join('')}</div></header><div class="g">${c.s.map(q => `<figure><button type="button" aria-label="${c.n}: ${q.c}"><canvas></canvas><svg viewBox="0 0 300 650" font-family="'${c.font}',sans-serif" aria-hidden="true">${q.svg(c.ink)}</svg></button><figcaption>${q.c}</figcaption></figure>`).join('')}</div>`;
+  M.append(s);
+  s.querySelectorAll('.tn button').forEach((b, k) => b.onclick = () => { audio(); stopAll(); const again = sonando === b; sonando?.classList.remove('on'); sonando = null; if (again) return; TONOS[c.id][k](); b.classList.add('on'); sonando = b; clearTimeout(b._t); b._t = setTimeout(() => { b.classList.remove('on'); if (sonando === b) sonando = null; }, k === 1 ? 2200 : 7000); });
+  const g = s.querySelector('.g');
+  s.querySelectorAll('figure').forEach((f, k) => {
+    const cv = f.querySelector('canvas'), v = { on: false, cv, x2: cv.getContext('2d'), q: c.s[k], c }; cv.parentNode.style.background = c.col.base; vivos.push(v); f._v = v; obs.observe(f);
+    f.firstChild.onclick = () => { const z = g.classList.toggle('z'); f.classList.toggle('on', z); if (!z) g.querySelectorAll('.on').forEach(x => x.classList.remove('on')); f.scrollIntoView({ block: 'nearest' }); };
+  });
+});
+let last = 0, t0, pausa = 32;
+function tick(n) {
+  t0 ??= n;
+  if (n - last > pausa) {
+    last = n; const t = 1.4 + (n - t0) / 1000; let nuevos = 0; const ini = performance.now();
+    for (const v of vivos) if (v.on || (!v.ok && !nuevos)) { if (!v.ok && nuevos++ > 1) continue; if (still && v.ok) continue; pintar(v, still ? 1.4 : t); v.ok = 1; }
+    pausa = Math.min(400, Math.max(32, pausa * .7 + (performance.now() - ini) * 2 * .3));
+  }
+  requestAnimationFrame(tick);
+}
+if (gl) Promise.all([document.fonts.load('500 40px Outfit', '5:40'), document.fonts.load('700 40px "Familjen Grotesk"', '5:40'), document.fonts.load('700 40px Lexend', '5:40')]).catch(() => {}).then(() => { iniciar(); requestAnimationFrame(tick); });
+</script></body></html>
