@@ -238,7 +238,7 @@ export function Sesion({
     guia = parte === "lado" ? "Ahora el otro lado" : parte.startsWith("paso") ? p.pasos[Number(parte[4])] : p.clave;
   } else if (tramo.tipo === "aire") {
     titulo = parte === "sentar" ? "Siéntate" : parte ? tramo.patron.nombre : "";
-    guia = parte === "sentar" ? "Espalda larga, hombros sueltos" : (AIRE[parte] ?? "");
+    guia = parte === "sentar" ? "Alarga la espalda" : (AIRE[parte] ?? "");
   } else if (parte) {
     titulo = tramo.titulo;
     guia = tramo.guia;
