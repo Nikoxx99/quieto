@@ -2,8 +2,14 @@
 
 App para iPhone de uso personal de Nicolás: al despertar, una rutina corta y distinta cada día que une posturas de yoga, respiración y meditación, con un camino de nueve niveles.
 
-- Lee `docs/producto.md` antes de construir. Dirección visual: blanca, onírica y elegante, con relieve suave y la luna como protagonista (`docs/conceptos/luna.html`, 26 a 28). Las exploraciones anteriores son `index.html` (1 a 10), `relieve.html` (11 a 20) y `blanco.html` (21 a 25); hasta que esté elegido no se escribe la app.
-- Una sola acción por pantalla. Durante la práctica nada exige mirar ni leer: los tonos llevan la sesión.
-- Las posturas son datos (ángulos de articulaciones), no imágenes. El dibujo lo pone el tema.
+- Lee `docs/producto.md` antes de construir.
+- Una sola luna protagoniza toda la app y se transforma entre pantallas. Cada pantalla declara cómo la quiere con `useLuna` (`src/luna/escena.ts`); los colores y la luz viven en `src/luna/sombreadores.ts`. Dirección visual: blanca, onírica y elegante; al despertar abre en penumbra y se aclara durante la práctica.
+- Una sola acción principal por pantalla. Durante la práctica nada exige mirar ni leer: los tonos llevan la sesión.
+- Las posturas son datos (ángulos de articulaciones en `src/dominio/posturas.ts`), no imágenes. Al agregar una, mírala en la app de los dos lados.
+- `src/dominio` son funciones puras con pruebas: rutina, sesión, niveles, alarma y diario. No importa nada de React ni de Expo.
+- El reloj de la sesión es el del audio (`src/sonido/motor.ts`). No uses temporizadores de JavaScript para marcar tiempos.
+- iOS cierra la app si se dibuja con OpenGL en segundo plano: el lienzo se detiene fuera de primer plano.
 - Los datos viven en el teléfono. Sin cuentas ni servidor.
-- Los conceptos se editan en `docs/conceptos/src` y se arman con `node docs/conceptos/src/armar.mjs`.
+- `pnpm check` corre estilo, tipos y pruebas. `pnpm web` abre la app en el navegador para revisarla; la alarma y los avisos solo existen en iPhone.
+- `pnpm tonos` recompone los sonidos y `node scripts/icono.mjs` el icono.
+- Publicar: `docs/publicar.md`.

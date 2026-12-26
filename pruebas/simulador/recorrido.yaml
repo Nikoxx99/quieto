@@ -1,0 +1,51 @@
+appId: com.nicodelatam.quieto
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: "Empezar"
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 1-inicio
+- tapOn: "Posturas"
+- extendedWaitUntil:
+    visible: "Gato y vaca"
+    timeout: 8000
+- tapOn: "Siguiente"
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: 2-posturas
+- tapOn: "Cerrar"
+- tapOn: "Nivel 1"
+- extendedWaitUntil:
+    visible: "Llegar"
+    timeout: 8000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: 3-niveles
+- tapOn: "Cerrar"
+- tapOn: "Empezar"
+- extendedWaitUntil:
+    visible: "Pausar"
+    timeout: 15000
+- waitForAnimationToEnd:
+    timeout: 5000
+- takeScreenshot: 4-sesion
+# La sesión sigue con la app en segundo plano y vuelve sin cerrarse.
+- pressKey: Home
+- waitForAnimationToEnd:
+    timeout: 8000
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "Pausar"
+    timeout: 10000
+- takeScreenshot: 5-regreso
+- tapOn: "Pausar"
+- assertVisible: "En pausa"
+- takeScreenshot: 6-pausa
+- tapOn: "Terminar"
+- extendedWaitUntil:
+    visible: "Posturas"
+    timeout: 8000
