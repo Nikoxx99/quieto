@@ -7,6 +7,8 @@ import { COPIA, LUZ, RELIEVE, VERTICES } from "./sombreadores";
 
 /** Ancho máximo al que se calcula el relieve. Las superficies son suaves y el texto va aparte, nítido. */
 const ANCHO_MAX = 720;
+/** Con un equipo algo lento la luna baja hasta aquí; sin aceleración gráfica, hasta el mínimo. */
+const ANCHO_LENTO = 480;
 const ANCHO_MIN = 270;
 /** Milisegundos que puede tardar un cuadro antes de bajar la resolución. */
 const LENTO = 22;
@@ -176,8 +178,9 @@ export function Lienzo({ fuente }: { fuente: RefObject<() => Cuadro> }) {
       libre = ahora + espera * 2;
       // Con el tope, un tirón aislado no baja la nitidez.
       costo += (Math.min(espera, 100) - costo) * 0.12;
-      if (costo > LENTO && ancho > ANCHO_MIN) {
-        ancho = Math.max(ANCHO_MIN, Math.round(ancho * (espera > 120 ? 0.5 : 0.8)));
+      if (costo > LENTO) {
+        const [piso, paso] = espera > 120 ? [ANCHO_MIN, 0.5] : [ANCHO_LENTO, 0.8];
+        ancho = Math.min(ancho, Math.max(piso, Math.round(ancho * paso)));
         costo = 0;
       }
       const c = fuente.current();
