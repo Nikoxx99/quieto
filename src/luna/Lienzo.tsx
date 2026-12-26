@@ -24,6 +24,7 @@ function programa(gl: ExpoWebGLRenderingContext, fragmento: string): Programa {
   }
   gl.bindAttribLocation(p, 0, "a");
   gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error("Lienzo", gl.getProgramInfoLog(p));
   const lugares = new Map<string, WebGLUniformLocation | null>();
   return {
     p,

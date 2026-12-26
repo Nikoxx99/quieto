@@ -83,6 +83,8 @@ export function Posturas({ noche, alSalir }: { noche: boolean; alSalir: () => vo
           <Linea
             y={612}
             t={21}
+            x={50}
+            ancho={200}
             alTocar={() =>
               cambiarDiario({ excluidas: excluida ? excluidas.filter((x) => x !== p.id) : [...excluidas, p.id] })
             }
@@ -101,7 +103,7 @@ export function Posturas({ noche, alSalir }: { noche: boolean; alSalir: () => vo
         </Aparece>
       )}
       {!detalle && (
-        <Linea y={612} t={20} alTocar={() => setDetalle(true)} suave>
+        <Linea y={612} t={20} x={50} ancho={200} alTocar={() => setDetalle(true)} suave>
           Cómo se hace
         </Linea>
       )}

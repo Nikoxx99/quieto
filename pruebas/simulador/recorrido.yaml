@@ -15,8 +15,18 @@ appId: com.nicodelatam.quieto
 - tapOn: "Siguiente"
 - waitForAnimationToEnd:
     timeout: 4000
+- assertNotVisible: "Gato y vaca"
 - takeScreenshot: 2-posturas
+- tapOn: "Cómo se hace"
+- extendedWaitUntil:
+    visible: "Quitar de mi rutina"
+    timeout: 8000
+- takeScreenshot: 2-detalle
 - tapOn: "Cerrar"
+- tapOn: "Cerrar"
+- extendedWaitUntil:
+    visible: "Nivel 1"
+    timeout: 8000
 - tapOn: "Nivel 1"
 - extendedWaitUntil:
     visible: "Llegar"

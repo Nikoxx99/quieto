@@ -43,7 +43,7 @@ jobs:
       - name: Recorrer
         run: |
           curl -fsSL "https://get.maestro.mobile.dev" | bash > /dev/null
-          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS-2")) | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
+          UDID=$(xcrun simctl list devices available -j | jq -r '[.devices | to_entries[] | select(.key | contains("iOS-2")) | .value[] | select(.name | test("^iPhone [0-9]+( Pro)?$"))] | last | .udid')
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl list devices booted

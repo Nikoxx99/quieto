@@ -1,6 +1,6 @@
 // Dos pasadas: la primera calcula alturas (relieve), tinte, luz propia y brillo; la segunda las ilumina desde arriba a la izquierda.
 const COMUN = `#version 300 es
-precision highp float; precision highp int;
+precision highp float; precision highp int; precision highp sampler2D;
 uniform vec2 R; uniform vec3 V; uniform float t;
 vec2 lugar(vec2 f){return vec2((f.x-V.y)/V.x,(R.y-f.y-V.z)/V.x);}
 float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
