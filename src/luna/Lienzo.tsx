@@ -7,6 +7,9 @@ import { COPIA, LUZ, RELIEVE, VERTICES } from "./sombreadores";
 
 /** Ancho máximo al que se calcula el relieve. Las superficies son suaves y el texto va aparte, nítido. */
 const ANCHO_MAX = 720;
+const ANCHO_MIN = 270;
+/** Milisegundos que puede tardar un cuadro antes de bajar la resolución. */
+const LENTO = 22;
 
 type Programa = { p: WebGLProgram; u: (n: string) => WebGLUniformLocation | null };
 
@@ -67,17 +70,30 @@ function pintor(gl: ExpoWebGLRenderingContext) {
   let H = 0;
   let w = 0;
   let h = 0;
-  let alturas: ReturnType<typeof superficie>;
-  let color: ReturnType<typeof superficie>;
+  let alturas: ReturnType<typeof superficie> | undefined;
+  let color: ReturnType<typeof superficie> | undefined;
   const ca = new Float32Array(96);
   const cb = new Float32Array(96);
 
-  return (e: Escena, figura: Figura | undefined, suelo: [number, number, number], aire: number, t: number) => {
-    if (W !== gl.drawingBufferWidth || H !== gl.drawingBufferHeight) {
+  return (
+    e: Escena,
+    figura: Figura | undefined,
+    suelo: [number, number, number],
+    aire: number,
+    t: number,
+    anchoMax: number,
+  ) => {
+    const ideal = Math.min(gl.drawingBufferWidth, anchoMax);
+    if (!alturas || !color || W !== gl.drawingBufferWidth || H !== gl.drawingBufferHeight || w !== ideal) {
       W = gl.drawingBufferWidth;
       H = gl.drawingBufferHeight;
-      w = Math.min(W, ANCHO_MAX);
+      w = ideal;
       h = Math.round((H * w) / W);
+      for (const s of [alturas, color]) {
+        if (!s) continue;
+        gl.deleteFramebuffer(s.marco);
+        gl.deleteTexture(s.textura);
+      }
       alturas = superficie(gl, w, h, true);
       color = superficie(gl, w, h, false);
     }
@@ -146,18 +162,31 @@ export function Lienzo({ fuente }: { fuente: RefObject<() => Cuadro> }) {
     let suelo: [number, number, number] = [158, 440, 1.36];
     let id = 0;
     let moviendo = true;
+    let ancho = ANCHO_MAX;
+    let costo = 0;
+    let libre = 0;
 
     const cuadro = () => {
       id = requestAnimationFrame(cuadro);
       const ahora = Date.now();
-      if (!moviendo && ahora - ultimo < 30) return;
+      if (ahora < libre || (!moviendo && ahora - ultimo < 30)) return;
+      // Espera a que termine el cuadro anterior: si se acumulan, la imagen se atrasa o no llega a salir.
+      gl.getError();
+      const espera = Date.now() - ahora;
+      libre = ahora + espera * 2;
+      // Con el tope, un tirón aislado no baja la nitidez.
+      costo += (Math.min(espera, 100) - costo) * 0.12;
+      if (costo > LENTO && ancho > ANCHO_MIN) {
+        ancho = Math.max(ANCHO_MIN, Math.round(ancho * (espera > 120 ? 0.5 : 0.8)));
+        costo = 0;
+      }
       const c = fuente.current();
       moviendo = acercar(actual, { ...LUNA, ...c.escena }, Math.min(0.1, (ahora - antes) / 1000)) || !!c.agil;
       antes = ahora;
       ultimo = ahora;
       figura = c.figura ?? figura;
       suelo = c.suelo ?? suelo;
-      pintar(actual, figura, suelo, c.aire ?? 0, (ahora - inicio) / 1000);
+      pintar(actual, figura, suelo, c.aire ?? 0, (ahora - inicio) / 1000, ancho);
     };
     // iOS cierra la app si se dibuja con OpenGL en segundo plano.
     const seguir = (activa: boolean) => {

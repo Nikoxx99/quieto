@@ -12,6 +12,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+      # El runner propio no trae Node, y el instalador de pnpm lo necesita.
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          package-manager-cache: false
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v5
         with:
