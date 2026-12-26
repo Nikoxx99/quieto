@@ -9,3 +9,5 @@ La app se compila en GitHub Actions, en un equipo macOS, y llega por TestFlight.
 **iOS simulador** (a mano o con una etiqueta `sim-*`) recorre la app y guarda capturas como artefacto. El simulador no permite probar AlarmKit: la alarma se prueba en el teléfono con «Probar alarma».
 
 Secretos del repositorio: `IOS_DIST_P12_BASE64`, `IOS_DIST_P12_PASSWORD`, `IOS_PROFILE_BASE64`, `ASC_API_KEY_P8_BASE64`, `ASC_API_KEY_ID` y `ASC_API_ISSUER_ID`. Variable: `ASC_APP_ID`.
+
+La CI corre en el runner propio de Linux (variable `CI_RUNNER`). Los dos flujos de iOS necesitan un equipo macOS de GitHub y consumen el cupo de la cuenta.

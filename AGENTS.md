@@ -4,6 +4,7 @@ App para iPhone de uso personal de Nicolás: al despertar, una rutina corta y di
 
 - Lee `docs/producto.md` antes de construir.
 - Una sola luna protagoniza toda la app y se transforma entre pantallas. Cada pantalla declara cómo la quiere con `useLuna` (`src/luna/escena.ts`); los colores y la luz viven en `src/luna/sombreadores.ts`. Dirección visual: blanca, onírica y elegante; al despertar abre en penumbra y se aclara durante la práctica.
+- La luna se dibuja al ritmo de la GPU (`src/luna/Lienzo.tsx`): cada cuadro espera al anterior y la resolución baja si el equipo no alcanza. No quites esa espera: `expo-gl` encola los cuadros y en un equipo lento la imagen puede no aparecer.
 - Una sola acción principal por pantalla. Durante la práctica nada exige mirar ni leer: los tonos llevan la sesión.
 - Las posturas son datos (ángulos de articulaciones en `src/dominio/posturas.ts`), no imágenes. Al agregar una, mírala en la app de los dos lados.
 - `src/dominio` son funciones puras con pruebas: rutina, sesión, niveles, alarma y diario. No importa nada de React ni de Expo.
