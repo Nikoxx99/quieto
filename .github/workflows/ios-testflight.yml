@@ -204,6 +204,7 @@ jobs:
         run: |
           xcrun altool --upload-app --type ios --file "$IPA_PATH" \
             --apiKey "$ASC_API_KEY_ID" --apiIssuer "$ASC_API_ISSUER_ID"
+          node scripts/asc-espera.mjs "$BUILD_NUMBER"
           echo "### Uploaded build $BUILD_NUMBER to TestFlight" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
