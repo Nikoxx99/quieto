@@ -1,6 +1,13 @@
 # Quieto
 
-Una rutina nueva de yoga y meditación cada mañana.
+Meditación y yoga al despertar, con una rutina distinta cada día.
+
+```sh
+pnpm install
+pnpm web     # revisar en el navegador
+pnpm check   # estilo, tipos y pruebas
+```
 
 - [Producto](docs/producto.md)
-- [Conceptos 1 a 10](docs/conceptos/index.html), [conceptos 11 a 20, en relieve](docs/conceptos/relieve.html), [21 a 25, en blanco](docs/conceptos/blanco.html) y [26 a 28, tres lunas](docs/conceptos/luna.html): se abren en el navegador
+- [Publicar en el iPhone](docs/publicar.md)
+- [Conceptos visuales](docs/conceptos/luna.html)
