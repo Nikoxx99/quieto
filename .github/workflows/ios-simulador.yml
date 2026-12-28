@@ -1,10 +1,11 @@
-# Abre la app en un simulador de iPhone, la recorre y guarda capturas. Corre a mano o con etiquetas sim-*,
-# porque los minutos de macOS cuentan diez veces.
+# Abre la app en un simulador de iPhone, la recorre y guarda capturas. Corre a mano o con etiquetas sim-*.
 name: iOS simulador
 on:
   workflow_dispatch:
   push:
     tags: ["sim-*"]
+permissions:
+  contents: read
 jobs:
   recorrer:
     runs-on: xcode-27

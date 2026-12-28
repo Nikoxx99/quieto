@@ -1,7 +1,7 @@
 # Builds the iOS app on a GitHub macOS runner and uploads it to TestFlight, without EAS.
 # Repository variable: ASC_APP_ID (numeric Apple ID of the app).
-# Runs only on demand (Actions -> "iOS TestFlight" -> Run workflow) or on tags app-v*,
-# because macOS minutes on a private repo count 10x against the monthly quota.
+# Runs only on demand (Actions -> "iOS TestFlight" -> Run workflow) or on tags app-v*.
+# The repo is public and so are its artifacts: the signed IPA is never published as one.
 name: iOS TestFlight
 
 on:
@@ -14,6 +14,9 @@ on:
   push:
     tags:
       - "app-v*"
+
+permissions:
+  contents: read
 
 concurrency:
   group: ios-testflight
@@ -78,7 +81,7 @@ jobs:
           if [ -n "$INPUT_BUILD_NUMBER" ]; then
             BUILD_NUMBER="$INPUT_BUILD_NUMBER"
           elif [ -z "$ASC_APP_ID" ]; then
-            # Sin ficha de la app en App Store Connect todavía: se compila y se guarda el IPA, sin subirlo.
+            # Sin ficha de la app en App Store Connect todavía: se compila sin subir nada.
             BUILD_NUMBER=1
           else
             BUILD_NUMBER=$(node scripts/asc-build-number.mjs)
@@ -204,12 +207,10 @@ jobs:
           echo "### Uploaded build $BUILD_NUMBER to TestFlight" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
         with:
           name: ios-build-${{ env.BUILD_NUMBER }}
-          path: |
-            ${{ env.IPA_PATH }}
-            ${{ runner.temp }}/archive.log
+          path: ${{ runner.temp }}/archive.log
           if-no-files-found: ignore
           retention-days: 7
 
