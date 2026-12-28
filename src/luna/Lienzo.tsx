@@ -184,7 +184,7 @@ export function Lienzo({ fuente }: { fuente: RefObject<() => Cuadro> }) {
         costo = 0;
       }
       const c = fuente.current();
-      moviendo = acercar(actual, { ...LUNA, ...c.escena }, Math.min(0.1, (ahora - antes) / 1000)) || !!c.agil;
+      moviendo = acercar(actual, { ...LUNA, ...c.escena }, Math.min(1, (ahora - antes) / 1000)) || !!c.agil;
       antes = ahora;
       ultimo = ahora;
       figura = c.figura ?? figura;

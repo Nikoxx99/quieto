@@ -1,5 +1,6 @@
 appId: com.nicodelatam.quieto
 ---
+# El simulador dibuja sin tarjeta gráfica: las esperas a «nunca aparece» dejan que la luna se asiente.
 - launchApp:
     clearState: true
 - extendedWaitUntil:
@@ -7,6 +8,10 @@ appId: com.nicodelatam.quieto
     timeout: 30000
 - waitForAnimationToEnd:
     timeout: 3000
+- extendedWaitUntil:
+    visible: "nunca aparece"
+    timeout: 15000
+    optional: true
 - takeScreenshot: 1-inicio
 - tapOn: "Posturas"
 - extendedWaitUntil:
@@ -16,11 +21,19 @@ appId: com.nicodelatam.quieto
 - waitForAnimationToEnd:
     timeout: 4000
 - assertNotVisible: "Gato y vaca"
+- extendedWaitUntil:
+    visible: "nunca aparece"
+    timeout: 5000
+    optional: true
 - takeScreenshot: 2-posturas
 - tapOn: "Cómo se hace"
 - extendedWaitUntil:
     visible: "Quitar de mi rutina"
     timeout: 8000
+- extendedWaitUntil:
+    visible: "nunca aparece"
+    timeout: 6000
+    optional: true
 - takeScreenshot: 2-detalle
 - tapOn: "Cerrar"
 - tapOn: "Cerrar"
@@ -33,6 +46,10 @@ appId: com.nicodelatam.quieto
     timeout: 8000
 - waitForAnimationToEnd:
     timeout: 3000
+- extendedWaitUntil:
+    visible: "nunca aparece"
+    timeout: 3000
+    optional: true
 - takeScreenshot: 3-niveles
 - tapOn: "Cerrar"
 - tapOn: "Empezar"
@@ -41,6 +58,10 @@ appId: com.nicodelatam.quieto
     timeout: 15000
 - waitForAnimationToEnd:
     timeout: 5000
+- extendedWaitUntil:
+    visible: "nunca aparece"
+    timeout: 6000
+    optional: true
 - takeScreenshot: 4-sesion
 # La sesión sigue con la app en segundo plano y vuelve sin cerrarse.
 - pressKey: Home
@@ -51,6 +72,10 @@ appId: com.nicodelatam.quieto
 - extendedWaitUntil:
     visible: "Pausar"
     timeout: 10000
+- extendedWaitUntil:
+    visible: "nunca aparece"
+    timeout: 3000
+    optional: true
 - takeScreenshot: 5-regreso
 - tapOn: "Pausar"
 - assertVisible: "En pausa"
@@ -59,3 +84,8 @@ appId: com.nicodelatam.quieto
 - extendedWaitUntil:
     visible: "Posturas"
     timeout: 8000
+- extendedWaitUntil:
+    visible: "nunca aparece"
+    timeout: 6000
+    optional: true
+- takeScreenshot: 7-inicio
