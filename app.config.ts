@@ -27,7 +27,16 @@ const config: ExpoConfig = {
         iosAlarmSounds: ["./assets/tonos/despertar.caf"],
       },
     ],
-    ["react-native-audio-api", { iosBackgroundMode: true, androidForegroundService: false, enableFFmpeg: false }],
+    [
+      "react-native-audio-api",
+      {
+        iosBackgroundMode: true,
+        // Apple exige este texto porque la librería sabe grabar. Quieto nunca pide el micrófono.
+        iosMicrophonePermission: "Quieto no graba audio ni usa el micrófono.",
+        androidForegroundService: false,
+        enableFFmpeg: false,
+      },
+    ],
   ],
 };
 
